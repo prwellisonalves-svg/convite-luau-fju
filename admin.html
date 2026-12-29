@@ -237,6 +237,7 @@
     <section class="card scope">
       <label for="filterEstado">Ver painel de</label>
       <select id="filterEstado"><option value="">Brasil inteiro</option></select>
+      <select id="filterRegiao" class="hidden" aria-label="Região de São Paulo"><option value="">Todas as regiões</option></select>
       <div class="msg" id="scopeInfo"></div>
     </section>
 
@@ -246,6 +247,18 @@
       <div class="kpi destaque"><small>Estimativa Total</small><strong id="kpiTotal">0</strong><em>Presentes + convidados</em></div>
       <div class="kpi"><small id="kpiEstadosLabel">Estados Ativos</small><strong id="kpiEstados">0</strong><em id="kpiEstadosNota"></em></div>
       <div class="kpi"><small>Sorteios Registrados</small><strong id="kpiSorteios">0</strong></div>
+    </section>
+
+    <section class="card hidden" id="regioesCard">
+      <h3 style="margin:0 0 4px; color:var(--accent);">São Paulo por Região</h3>
+      <div class="msg" style="margin:0 0 12px;">Ordenado por presentes. Clique na região para abrir o painel dela.</div>
+      <div class="rank-wrap">
+        <table>
+          <thead><tr><th>Posição</th><th>Região</th><th class="num">Presentes</th><th aria-hidden="true"></th><th class="num">Convidados</th><th class="num">Total</th><th class="num">% de São Paulo</th></tr></thead>
+          <tbody id="regioesBody"></tbody>
+        </table>
+      </div>
+      <div class="msg" id="regioesVazias"></div>
     </section>
 
     <section class="card">
@@ -283,6 +296,7 @@
               <tr>
                 <th>ID</th>
                 <th>Estado</th>
+                <th>Região</th>
                 <th>Convidados</th>
                 <th>Nome Completo</th>
                 <th>WhatsApp</th>
@@ -292,7 +306,7 @@
               </tr>
             </thead>
             <tbody id="responsesBody">
-              <tr><td colspan="8">Carregando respostas...</td></tr>
+              <tr><td colspan="9">Carregando respostas...</td></tr>
             </tbody>
           </table>
         </div>
@@ -350,6 +364,10 @@
       "Maranhão", "Mato Grosso", "Mato Grosso do Sul", "Minas Gerais", "Pará", "Paraíba", "Paraná", "Pernambuco", "Piauí",
       "Rio de Janeiro", "Rio Grande do Norte", "Rio Grande do Sul", "Rondônia", "Roraima", "Santa Catarina", "São Paulo", "Sergipe", "Tocantins"];
 
+    const REGIOES_SP = ["ABC", "Bauru", "Campinas", "Franca", "Guarulhos", "Itaquera", "Jundiaí", "Limeira", "Mogi", "Osasco",
+      "Praia Grande", "Presidente Prudente", "Ribeirão Preto", "Santos", "São Bernardo", "São José do Rio Preto",
+      "São José dos Campos", "Sorocaba", "Templo", "Zona Leste", "Zona Norte", "Zona Sul"];
+
     let api = null;
     let allRows = [];
     let ganhadores = new Set();
@@ -394,7 +412,7 @@
         souAdmin: async () => ok(await sb.rpc("sou_admin_luau")),
         inscricoes: () => tudo("inscricoes_luau_fju", "*"),
         sorteios: () => tudo("sorteios_luau_fju", "id,inscricao_id"),
-        sortear: async (estado) => ok(await sb.rpc("sortear_luau", { p_estado: estado || null }))[0] || null,
+        sortear: async (estado, regiao) => ok(await sb.rpc("sortear_luau", { p_estado: estado || null, p_regiao: regiao || null }))[0] || null,
         registrar: async (id, filtro) => ok(await sb.from("sorteios_luau_fju").insert({ inscricao_id: id, filtro }))
       };
     }
@@ -403,7 +421,7 @@
       const qtd = { "São Paulo": 14, "Rio de Janeiro": 9, "Bahia": 6, "Minas Gerais": 6, "Acre": 3, "Ceará": 2 };
       const opcoes = Object.keys(CONVIDADOS);
       const linhas = Object.entries(qtd).flatMap(([uf, q]) => Array(q).fill(uf)).map((estado, i) => ({
-        id: i + 1, estado, local: "Local de teste", dia: "10/01/2027", horario: "15h",
+        id: i + 1, estado, regiao: estado === "São Paulo" ? ["Zona Leste", "Santos", "Zona Sul", "Franca"][i % 4] : null, local: "Local de teste", dia: "10/01/2027", horario: "15h",
         convidados: opcoes[i % 7], nome_completo: `Pessoa Fictícia ${i + 1}`, whatsapp: `119000000${String(i).padStart(2, "0")}`,
         data_nascimento: `200${i % 9}-01-15`, cpf: `000000000${String(i).padStart(2, "0")}`, aceite_lgpd: true,
         autorizacao_responsavel: false, criado_em: new Date().toISOString()
@@ -412,8 +430,8 @@
       return {
         sessao: async () => true, entrar: async () => {}, sair: async () => {}, souAdmin: async () => true,
         inscricoes: async () => linhas, sorteios: async () => sorteios,
-        sortear: async (uf) => {
-          const pool = linhas.filter((r) => (!uf || r.estado === uf) && !sorteios.some((s) => s.inscricao_id === r.id));
+        sortear: async (uf, reg) => {
+          const pool = linhas.filter((r) => (!uf || r.estado === uf) && (!reg || r.regiao === reg) && !sorteios.some((s) => s.inscricao_id === r.id));
           return pool[Math.floor(Math.random() * pool.length)] || null;
         },
         registrar: async (id) => { sorteios.push({ id: sorteios.length + 1, inscricao_id: id }); }
@@ -463,7 +481,7 @@
         allRows = linhas;
         ganhadores = new Set(sorteios.map((s) => s.inscricao_id));
       } catch (err) {
-        $("responsesBody").innerHTML = `<tr><td colspan="8">Erro ao carregar: ${esc(err.message)}</td></tr>`;
+        $("responsesBody").innerHTML = `<tr><td colspan="9">Erro ao carregar: ${esc(err.message)}</td></tr>`;
         return;
       }
       populateStateFilters();
@@ -474,21 +492,28 @@
     function populateStateFilters() {
       const estados = [...new Set(allRows.map((r) => r.estado).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
       const opts = estados.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
-      for (const [id, todos] of [["filterEstado", "Brasil inteiro"], ["raffleEstado", "Brasil inteiro"]]) {
-        const atual = $(id).value;
-        $(id).innerHTML = `<option value="">${todos}</option>${opts}`;
-        if (estados.includes(atual)) $(id).value = atual;
+      const atual = $("filterEstado").value;
+      $("filterEstado").innerHTML = `<option value="">Brasil inteiro</option>${opts}`;
+      if (estados.includes(atual)) $("filterEstado").value = atual;
+      // O sorteio lista tudo: um filtro vazio nunca pode virar "Brasil inteiro"
+      if (!$("raffleEstado").options[1]) {
+        for (const uf of ESTADOS) {
+          $("raffleEstado").add(new Option(uf, uf));
+          if (uf === "São Paulo") REGIOES_SP.forEach((n) => $("raffleEstado").add(new Option(`São Paulo — ${n}`, `São Paulo|${n}`)));
+        }
       }
+      if (!$("filterRegiao").options[1]) REGIOES_SP.forEach((n) => $("filterRegiao").add(new Option(n)));
     }
 
     const n = (v) => v.toLocaleString("pt-BR");
     const somaConvidados = (rows) => rows.reduce((t, r) => t + (CONVIDADOS[r.convidados] ?? 0), 0);
 
-    function calcularRanking() {
+    function calcularRanking(linhas = allRows, campo = "estado") {
       const porEstado = new Map();
-      for (const r of allRows) {
-        if (!porEstado.has(r.estado)) porEstado.set(r.estado, []);
-        porEstado.get(r.estado).push(r);
+      for (const r of linhas) {
+        const chave = r[campo] || "Sem região";
+        if (!porEstado.has(chave)) porEstado.set(chave, []);
+        porEstado.get(chave).push(r);
       }
       const lista = [...porEstado].map(([estado, rows]) => ({ estado, presentes: rows.length, convidados: somaConvidados(rows) }))
         .sort((x, y) => y.presentes - x.presentes || x.estado.localeCompare(y.estado, "pt-BR"));
@@ -499,7 +524,8 @@
 
     function updateKpis() {
       const uf = $("filterEstado").value;
-      const rows = uf ? allRows.filter((r) => r.estado === uf) : allRows;
+      const reg = $("filterRegiao").value;
+      const rows = allRows.filter((r) => (!uf || r.estado === uf) && (!reg || r.regiao === reg));
       const ranking = calcularRanking();
       const convidados = somaConvidados(rows);
       $("kpiPresentes").textContent = n(rows.length);
@@ -507,18 +533,27 @@
       $("kpiTotal").textContent = n(rows.length + convidados);
       $("kpiSorteios").textContent = n(rows.filter((r) => ganhadores.has(r.id)).length);
       $("kpiEstadosLabel").textContent = uf ? "Posição no Ranking" : "Estados Ativos";
-      $("kpiEstados").textContent = uf ? `${ranking.find((e) => e.estado === uf).posicao}º` : ranking.length;
-      $("kpiEstadosNota").textContent = uf ? `Entre ${ranking.length} com inscritos` : "Com pelo menos 1 inscrito";
+      const daRegiao = reg && calcularRanking(allRows.filter((r) => r.estado === uf), "regiao");
+      $("kpiEstados").textContent = daRegiao ? `${daRegiao.find((e) => e.estado === reg)?.posicao ?? "—"}${daRegiao.some((e) => e.estado === reg) ? "º" : ""}` : uf ? `${ranking.find((e) => e.estado === uf)?.posicao ?? "—"}º` : ranking.length;
+      $("kpiEstadosNota").textContent = daRegiao ? `Entre ${daRegiao.length} regiões de SP com inscritos` : uf ? `Entre ${ranking.length} com inscritos` : "Com pelo menos 1 inscrito";
 
       const ev = uf && rows[0];
-      $("scopeInfo").textContent = !ev ? "Somando todos os estados."
+      $("scopeInfo").textContent = !uf ? "Somando todos os estados."
+        : !ev ? "Ainda sem inscrições nessa região."
+        : uf === "São Paulo" && !reg ? "Somando todas as regiões."
         : [ev.local, ev.dia && ev.dia !== "A confirmar" ? `${ev.dia} às ${ev.horario}` : "Data a confirmar"].filter(Boolean).join(" • ");
-      renderRanking(ranking, uf);
+      renderRanking(ranking, uf, "rankBody", "rankVazios", ESTADOS, allRows.length);
+      const sp = uf === "São Paulo";
+      $("regioesCard").classList.toggle("hidden", !sp);
+      if (sp) {
+        const linhas = allRows.filter((r) => r.estado === uf);
+        renderRanking(calcularRanking(linhas, "regiao"), reg, "regioesBody", "regioesVazias", REGIOES_SP, linhas.length);
+      }
     }
 
-    function renderRanking(ranking, uf) {
+    function renderRanking(ranking, uf, corpo, avisoId, todos, total) {
       const maior = ranking[0]?.presentes || 1;
-      $("rankBody").innerHTML = ranking.map((e) => `
+      $(corpo).innerHTML = ranking.map((e) => `
         <tr${e.estado === uf ? ' class="atual"' : ""}>
           <td>${e.posicao}º</td>
           <td><button type="button" class="link" data-uf="${esc(e.estado)}">${esc(e.estado)}</button></td>
@@ -526,15 +561,18 @@
           <td class="barra" aria-hidden="true"><div style="width:${(e.presentes / maior) * 100}%"></div></td>
           <td class="num">${n(e.convidados)}</td>
           <td class="num">${n(e.presentes + e.convidados)}</td>
-          <td class="num">${((e.presentes / allRows.length) * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
+          <td class="num">${((e.presentes / total) * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
         </tr>`).join("") || `<tr><td colspan="7">Nenhuma inscrição ainda.</td></tr>`;
-      const vazios = ESTADOS.filter((s) => !ranking.some((e) => e.estado === s));
-      $("rankVazios").textContent = vazios.length ? `Ainda sem inscrições (${vazios.length}): ${vazios.join(", ")}.` : "";
+      const vazios = todos.filter((s) => !ranking.some((e) => e.estado === s));
+      $(avisoId).textContent = vazios.length ? `Ainda sem inscrições (${vazios.length}): ${vazios.join(", ")}.` : "";
     }
 
     function mudarEstado() {
       const uf = $("filterEstado").value;
-      $("raffleEstado").value = uf; // o sorteio acompanha, mas pode ser trocado
+      $("filterRegiao").classList.toggle("hidden", uf !== "São Paulo");
+      if (uf !== "São Paulo") $("filterRegiao").value = "";
+      const reg = $("filterRegiao").value;
+      $("raffleEstado").value = reg ? `${uf}|${reg}` : uf; // o sorteio acompanha, mas pode ser trocado
       limparSorteio();
       selectedId = null;
       $("detailCard").textContent = "Clique em uma linha da tabela para ver a ficha completa.";
@@ -550,14 +588,15 @@
     }
 
     function getFilteredRows() {
-      const st = $("filterEstado").value, cv = $("filterConvidados").value;
+      const st = $("filterEstado").value, reg = $("filterRegiao").value, cv = $("filterConvidados").value;
       const q = $("searchInput").value.trim().toLowerCase();
       const qd = /[a-zà-ú]/i.test(q) ? "" : digitos(q);
       return allRows.filter((r) => {
         if (st && r.estado !== st) return false;
+        if (reg && r.regiao !== reg) return false;
         if (cv && r.convidados !== cv) return false;
         if (!q) return true;
-        return `${r.nome_completo} ${r.estado}`.toLowerCase().includes(q)
+        return `${r.nome_completo} ${r.estado} ${r.regiao || ""}`.toLowerCase().includes(q)
           || (qd && (digitos(r.cpf).includes(qd) || digitos(r.whatsapp).includes(qd)));
       });
     }
@@ -571,13 +610,14 @@
         <tr class="selectable" data-id="${esc(r.id)}">
           <td>#${esc(r.id)}</td>
           <td>${esc(r.estado)}</td>
+          <td>${esc(r.regiao || "—")}</td>
           <td><span class="pill">${esc(r.convidados)}</span></td>
           <td>${esc(r.nome_completo)}${ganhadores.has(r.id) ? ' <span class="pill ganhou">Ganhador</span>' : ""}</td>
           <td>${esc(fmtFone(r.whatsapp))}</td>
           <td>${esc(fmtData(r.data_nascimento))}</td>
           <td>${esc(fmtCpf(r.cpf))}</td>
           <td>${r.criado_em ? esc(new Date(r.criado_em).toLocaleString("pt-BR")) : "—"}</td>
-        </tr>`).join("") || `<tr><td colspan="8">Nenhuma inscrição encontrada.</td></tr>`;
+        </tr>`).join("") || `<tr><td colspan="9">Nenhuma inscrição encontrada.</td></tr>`;
       renderDetail();
     }
 
@@ -587,7 +627,7 @@
       const campos = [
         ["Número do Sorteio", `#${row.id}`],
         ["Nome Completo", row.nome_completo],
-        ["Estado / Local", `${row.estado} — ${row.local || "A confirmar"}`],
+        ["Estado / Local", `${row.estado}${row.regiao ? ` (${row.regiao})` : ""} — ${row.local || "A confirmar"}`],
         ["Convidados", row.convidados],
         ["WhatsApp", fmtFone(row.whatsapp)],
         ["Nascimento", fmtData(row.data_nascimento)],
@@ -607,6 +647,14 @@
 
     const refiltrar = () => { limite = POR_PAGINA; renderTable(); };
     $("filterEstado").addEventListener("change", mudarEstado);
+    $("filterRegiao").addEventListener("change", mudarEstado);
+    $("regioesBody").addEventListener("click", (e) => {
+      const nome = e.target.closest("button[data-uf]")?.dataset.uf;
+      if (!REGIOES_SP.includes(nome)) return;
+      $("filterRegiao").value = nome;
+      mudarEstado();
+      window.scrollTo({ top: 0 });
+    });
     $("rankBody").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-uf]");
       if (!b) return;
@@ -627,7 +675,7 @@
 
     // CSV: CPF sai mascarado, a menos que "Revelar CPFs" esteja ligado
     $("btnExportCsv").addEventListener("click", () => {
-      const headers = ["id", "estado", "local", "dia", "horario", "convidados", "nome_completo", "whatsapp", "data_nascimento", "cpf", "aceite_lgpd", "autorizacao_responsavel", "criado_em"];
+      const headers = ["id", "estado", "regiao", "local", "dia", "horario", "convidados", "nome_completo", "whatsapp", "data_nascimento", "cpf", "aceite_lgpd", "autorizacao_responsavel", "criado_em"];
       const celula = (r, h) => {
         let v = h === "cpf" ? fmtCpf(r.cpf) : h === "whatsapp" ? fmtFone(r.whatsapp) : typeof r[h] === "boolean" ? (r[h] ? "Sim" : "Não") : String(r[h] ?? "");
         if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // impede fórmula escondida no Excel
@@ -644,12 +692,12 @@
     // ---------- Sorteio ----------
     let filtroSorteado = "";
     $("btnDraw").addEventListener("click", async () => {
-      const uf = $("raffleEstado").value;
+      const [uf, reg] = $("raffleEstado").value.split("|");
       limparSorteio();
       $("btnDraw").disabled = true;
       try {
-        currentWinner = await api.sortear(uf);
-        filtroSorteado = uf || "Brasil inteiro";
+        currentWinner = await api.sortear(uf, reg);
+        filtroSorteado = (reg ? `${uf} — ${reg}` : uf) || "Brasil inteiro";
         if (!currentWinner) {
           $("raffleMsg").textContent = "Não há inscritos que ainda não ganharam nesse filtro.";
           return;
@@ -657,7 +705,7 @@
         $("winnerCard").innerHTML = `
           <div style="font-weight:800; color:var(--accent);">GANHADOR SORTEADO</div>
           <div style="font-size:20px; font-weight:800; margin:6px 0;">#${esc(currentWinner.id)} — ${esc(currentWinner.nome_completo)}</div>
-          <div style="font-size:13px;">Estado: ${esc(currentWinner.estado)} • Convidados: ${esc(currentWinner.convidados)}</div>
+          <div style="font-size:13px;">Estado: ${esc(currentWinner.estado)}${currentWinner.regiao ? ` (${esc(currentWinner.regiao)})` : ""} • Convidados: ${esc(currentWinner.convidados)}</div>
           <div style="font-size:13px;">WhatsApp: ${esc(fmtFone(currentWinner.whatsapp))}</div>`;
         $("winnerCard").classList.remove("hidden");
         $("btnSaveWinner").classList.remove("hidden");

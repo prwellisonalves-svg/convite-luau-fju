@@ -53,7 +53,11 @@
     .test-banner { position: fixed; z-index: 9; top: 0; left: 50%; transform: translateX(-50%); background: var(--amarelo); color: var(--roxo-escuro); font-weight: 700; font-size: 12px; padding: 4px 12px; border-radius: 0 0 10px 10px; white-space: nowrap; pointer-events: none; }
 
     /* Tela 1 */
-    #estadoSelect { left: calc(var(--u) * 168); width: calc(var(--u) * 744); top: calc(var(--u) * 1502); height: calc(var(--u) * 108); padding: 0 calc(var(--u) * 90) 0 calc(var(--u) * 44); border-radius: 999px; border: calc(var(--u) * 6) solid var(--roxo); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234b0082' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right calc(var(--u) * 40) center / calc(var(--u) * 38); -webkit-appearance: none; appearance: none; color: var(--roxo); font-weight: 700; font-size: max(16px, calc(var(--u) * 44)); text-overflow: ellipsis; }
+    #estadoSelect { left: calc(var(--u) * 168); width: calc(var(--u) * 744); }
+    #estadoSelect, #regiaoSelect { top: calc(var(--u) * 1502); height: calc(var(--u) * 108); padding: 0 calc(var(--u) * 90) 0 calc(var(--u) * 44); border-radius: 999px; border: calc(var(--u) * 6) solid var(--roxo); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234b0082' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right calc(var(--u) * 40) center / calc(var(--u) * 38); -webkit-appearance: none; appearance: none; color: var(--roxo); font-weight: 700; font-size: max(16px, calc(var(--u) * 44)); text-overflow: ellipsis; }
+    .com-regiao #estadoSelect { left: calc(var(--u) * 40); width: calc(var(--u) * 396); }
+    .com-regiao #estadoSelect, #regiaoSelect { padding: 0 calc(var(--u) * 76) 0 calc(var(--u) * 32); background-position: right calc(var(--u) * 28) center; }
+    #regiaoSelect { left: calc(var(--u) * 450); width: calc(var(--u) * 590); }
     .tremer { animation: tremer 0.35s; }
     @keyframes tremer { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
     .balao { left: 8%; right: 8%; text-align: center; font-weight: 700; font-size: 15px; color: #fff; }
@@ -115,6 +119,8 @@
       <h1 class="sr">Luau FJU 2027</h1>
       <label class="sr" for="estadoSelect">De qual estado você vai participar?</label>
       <select class="sobre" id="estadoSelect"><option value="">Qual é o seu estado?</option></select>
+      <label class="sr" for="regiaoSelect">De qual região de São Paulo?</label>
+      <select class="sobre" id="regiaoSelect" hidden><option value="">Qual região?</option></select>
       <button class="sobre area" id="btnStart" type="button" aria-label="Bora participar? Clique aqui" style="left:calc(var(--u)*168);top:calc(var(--u)*1620);width:calc(var(--u)*744);height:calc(var(--u)*136)"></button>
       <div class="sobre balao" id="estadoErro" role="alert" style="top:calc(var(--u)*1775)"></div>
     </section>
@@ -274,6 +280,33 @@
       ["Tocantins", AC, AC, AC, AC]
     ].map(([estado, local, endereco, dia, horario]) => ({ estado, local, endereco, dia, horario }));
 
+    // Regiões de São Paulo. Só três têm evento próprio; as outras vão para o Templo.
+    const TEMPLO = { local: "Esplanada do Templo de Salomão", endereco: "Av. Celso Garcia, 605", dia: "09/01/2027", horario: "15h", curto: "Templo de Salomão" };
+    const REGIOES_SP = {
+      "ABC": TEMPLO,
+      "Bauru": TEMPLO,
+      "Campinas": TEMPLO,
+      "Franca": { local: "Associação dos Servidores Públicos", endereco: "Av. São Vicente, 400 - Jardim Noêmia", dia: "10/01/2027", horario: "15h", curto: "Assoc. dos Servidores" },
+      "Guarulhos": TEMPLO,
+      "Itaquera": TEMPLO,
+      "Jundiaí": TEMPLO,
+      "Limeira": TEMPLO,
+      "Mogi": TEMPLO,
+      "Osasco": TEMPLO,
+      "Praia Grande": TEMPLO,
+      "Presidente Prudente": { local: "Balneário da Amizade", endereco: "Av. João Gomes - Uep3-S.2 - CECAP", dia: "10/01/2027", horario: "15h" },
+      "Ribeirão Preto": TEMPLO,
+      "Santos": { local: "Emissário Submarino", endereco: "Av. Presidente Wilson, s/nº - José Menino", dia: "10/01/2027", horario: "14h" },
+      "São Bernardo": TEMPLO,
+      "São José do Rio Preto": TEMPLO,
+      "São José dos Campos": TEMPLO,
+      "Sorocaba": TEMPLO,
+      "Templo": TEMPLO,
+      "Zona Leste": TEMPLO,
+      "Zona Norte": TEMPLO,
+      "Zona Sul": TEMPLO
+    };
+
     let inscricao = {};
     let userPhoto = null;
     let posFoto = { x: 0.5, y: 0.35 }; // qual parte da foto aparece no círculo (0 a 1)
@@ -281,6 +314,7 @@
     $("testBanner").hidden = !MODO_TESTE;
     $("contatoPrivacidade").textContent = CFG.CONTATO_PRIVACIDADE || "[definir contato]";
     LOCAIS.forEach((l, i) => $("estadoSelect").add(new Option(l.estado, i)));
+    Object.keys(REGIOES_SP).forEach((n) => $("regiaoSelect").add(new Option(n)));
 
     // ---------- Regras ----------
     const soDigitos = (v) => v.replace(/\D/g, "");
@@ -336,17 +370,28 @@
     }
     document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => irPara(Number(b.dataset.ir))));
 
-    $("estadoSelect").addEventListener("change", () => { $("estadoErro").textContent = ""; });
+    const pedeRegiao = () => LOCAIS[Number($("estadoSelect").value || -1)]?.estado === "São Paulo";
+    function mostrarRegiao() {
+      const sim = pedeRegiao();
+      $("regiaoSelect").hidden = !sim;
+      $("screen1").classList.toggle("com-regiao", sim);
+      if (!sim) $("regiaoSelect").value = "";
+      $("estadoErro").textContent = "";
+    }
+    $("estadoSelect").addEventListener("change", mostrarRegiao);
+    $("regiaoSelect").addEventListener("change", () => { $("estadoErro").textContent = ""; });
+    function cobrar(sel, msg) {
+      $("estadoErro").textContent = msg;
+      sel.classList.remove("tremer"); void sel.offsetWidth; sel.classList.add("tremer");
+      sel.focus();
+    }
     $("btnStart").addEventListener("click", () => {
       const sel = $("estadoSelect");
-      if (sel.value === "") {
-        $("estadoErro").textContent = "Escolha o seu estado primeiro.";
-        sel.classList.remove("tremer"); void sel.offsetWidth; sel.classList.add("tremer");
-        sel.focus();
-        return;
-      }
-      Object.assign(inscricao, LOCAIS[Number(sel.value)]);
-      $("infoEstado").textContent = inscricao.estado;
+      if (sel.value === "") { cobrar(sel, "Escolha o seu estado primeiro."); return; }
+      if (pedeRegiao() && !$("regiaoSelect").value) { cobrar($("regiaoSelect"), "Escolha a sua região."); return; }
+      const regiao = $("regiaoSelect").value || null;
+      inscricao = { ...LOCAIS[Number(sel.value)], ...(regiao && REGIOES_SP[regiao]), regiao };
+      $("infoEstado").textContent = regiao ? `São Paulo • ${regiao}` : inscricao.estado;
       $("infoLocal").textContent = inscricao.local;
       $("infoEndereco").textContent = inscricao.endereco;
       $("linhaEndereco").hidden = inscricao.endereco === AC;
@@ -418,6 +463,7 @@
       try {
         await salvar({
           estado: inscricao.estado,
+          regiao: inscricao.regiao,
           local: inscricao.local,
           endereco: inscricao.endereco,
           dia: inscricao.dia,
@@ -449,6 +495,7 @@
       $("photoInput").value = "";
       $("zoom").value = 1;
       $("estadoSelect").value = "";
+      mostrarRegiao();
       $("responsavelBox").hidden = true;
       Object.keys(REGRAS).forEach((c) => mostrarErro(c, ""));
       atualizarFoto();
@@ -492,12 +539,12 @@
     const LOCAL_CURTO = {
       "Bahia": "Jardim de Alah", "Ceará": "Praça José de Alencar", "Distrito Federal": "Parque da Cidade",
       "Maranhão": "Ao lado da Catedral", "Pará": "Templo auxiliar", "Rio Grande do Norte": "Prainha Natal", "Roraima": "Parque Anauá",
-      "Santa Catarina": "Ponte Hercílio Luz", "São Paulo": "Templo de Salomão"
+      "Santa Catarina": "Ponte Hercílio Luz"
     };
 
     function textosDasPlacas() {
-      const local = LOCAL_CURTO[inscricao.estado] || (inscricao.local === AC ? "Local em breve" : inscricao.local);
-      if (inscricao.dia === AC) return ["Data em\nbreve", local, inscricao.estado];
+      const local = inscricao.curto || LOCAL_CURTO[inscricao.estado] || (inscricao.local === AC ? "Local em breve" : inscricao.local);
+      if (inscricao.dia === AC) return ["Data em\nbreve", local, inscricao.regiao || inscricao.estado];
       const [d, m, a] = inscricao.dia.split("/").map(Number);
       const data = new Date(a, m - 1, d);
       const semana = data.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "");
@@ -628,7 +675,7 @@
     }
 
     function nomeArquivo() {
-      return `eu-vou-luau-fju-${(inscricao.estado || "brasil").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-")}.jpg`;
+      return `eu-vou-luau-fju-${(inscricao.regiao || inscricao.estado || "brasil").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-")}.jpg`;
     }
     function baixar(blob) {
       const a = document.createElement("a");
@@ -649,7 +696,7 @@
 
     async function compartilhar(blob) {
       const link = location.protocol.startsWith("http") ? ` ${location.origin}${location.pathname}` : "";
-      const texto = `Eu já confirmei presença no Luau FJU 2027 (${inscricao.estado})! Bora também?${link}`;
+      const texto = `Eu já confirmei presença no Luau FJU 2027 (${inscricao.regiao ? inscricao.regiao + ", " : ""}${inscricao.estado})! Bora também?${link}`;
       const arquivo = new File([blob], nomeArquivo(), { type: "image/jpeg" });
       if (navigator.canShare?.({ files: [arquivo] })) {
         await navigator.share({ files: [arquivo], text: texto });

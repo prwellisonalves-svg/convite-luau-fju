@@ -37,6 +37,7 @@ $$;
 create table public.inscricoes_luau_fju (
   id bigint generated always as identity primary key,
   estado text not null check (char_length(estado) between 2 and 40),
+  regiao text check (char_length(regiao) between 2 and 40), -- só São Paulo
   local text check (char_length(local) <= 200),
   endereco text check (char_length(endereco) <= 300),
   dia text check (char_length(dia) <= 20),
@@ -90,7 +91,7 @@ as $$
 $$;
 
 -- 5. Sorteio feito no banco: considera todos e pula quem já ganhou
-create function public.sortear_luau(p_estado text default null)
+create function public.sortear_luau(p_estado text default null, p_regiao text default null)
 returns setof public.inscricoes_luau_fju
 language sql
 volatile
@@ -100,6 +101,7 @@ as $$
   select i.*
   from public.inscricoes_luau_fju i
   where (p_estado is null or i.estado = p_estado)
+    and (p_regiao is null or i.regiao = p_regiao)
     and not exists (
       select 1 from public.sorteios_luau_fju s where s.inscricao_id = i.id)
   order by gen_random_uuid()
@@ -115,7 +117,7 @@ revoke all on public.inscricoes_luau_fju, public.sorteios_luau_fju, public.admin
   from anon, authenticated;
 
 -- Visitante: só envia, não lê nada e não escolhe id nem data de criação
-grant insert (estado, local, endereco, dia, horario, convidados, nome_completo,
+grant insert (estado, regiao, local, endereco, dia, horario, convidados, nome_completo,
               whatsapp, data_nascimento, cpf, aceite_lgpd, aceite_versao,
               autorizacao_responsavel)
   on public.inscricoes_luau_fju to anon;
@@ -134,9 +136,9 @@ create policy "Admin registra ganhador" on public.sorteios_luau_fju
   for insert to authenticated with check ((select public.sou_admin_luau()));
 
 revoke execute on function public.sou_admin_luau() from public, anon;
-revoke execute on function public.sortear_luau(text) from public, anon;
+revoke execute on function public.sortear_luau(text, text) from public, anon;
 grant execute on function public.sou_admin_luau() to authenticated;
-grant execute on function public.sortear_luau(text) to authenticated;
+grant execute on function public.sortear_luau(text, text) to authenticated;
 grant execute on function public.cpf_valido(text) to anon, authenticated;
 
 commit;
