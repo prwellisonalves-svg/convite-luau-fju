@@ -321,7 +321,19 @@
     </div>
   </div>
 
-  <script src="config.js"></script>
+  <script>
+    // Configuração do banco. Está igual no index.html e no admin.html: mude nos dois.
+    // Supabase > Project Settings > API. Use a chave PÚBLICA (anon ou publishable).
+    // NUNCA coloque aqui a service_role / secret key.
+    window.LUAU_CONFIG = {
+      SUPABASE_URL: "https://caukaopopqoouggsyczb.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_UV1tgghuqsJAWckRyl8Ksg_h3Bf8Xbq",
+
+      // Aparece no aviso de privacidade: e-mail ou WhatsApp para a pessoa
+      // consultar, corrigir ou apagar os próprios dados.
+      CONTATO_PRIVACIDADE: "prwellisonalves@gmail.com"
+    };
+  </script>
   <script type="module">
     const $ = (id) => document.getElementById(id);
     const CFG = window.LUAU_CONFIG || {};
@@ -429,7 +441,7 @@
       e.preventDefault();
       $("loginMsg").textContent = "Entrando...";
       try {
-        if (!api) throw new Error("painel ainda não configurado (config.js).");
+        if (!api) throw new Error("painel ainda não configurado.");
         await api.entrar($("email").value.trim(), $("password").value);
         $("password").value = "";
         $("loginMsg").textContent = "";
@@ -682,7 +694,7 @@
         $("loginMsg").textContent = "Erro ao abrir o painel: " + err.message;
       }
     } else {
-      $("loginMsg").textContent = "Painel ainda não configurado (config.js).";
+      $("loginMsg").textContent = "Painel ainda não configurado.";
     }
   </script>
 </body>

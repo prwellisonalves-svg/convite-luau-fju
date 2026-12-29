@@ -220,8 +220,19 @@
     </section>
   </main>
 
-  <script src="config.js"></script>
-  <script src="moldura.js"></script>
+  <script>
+    // Configuração do banco. Está igual no index.html e no admin.html: mude nos dois.
+    // Supabase > Project Settings > API. Use a chave PÚBLICA (anon ou publishable).
+    // NUNCA coloque aqui a service_role / secret key.
+    window.LUAU_CONFIG = {
+      SUPABASE_URL: "https://caukaopopqoouggsyczb.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_UV1tgghuqsJAWckRyl8Ksg_h3Bf8Xbq",
+
+      // Aparece no aviso de privacidade: e-mail ou WhatsApp para a pessoa
+      // consultar, corrigir ou apagar os próprios dados.
+      CONTATO_PRIVACIDADE: "prwellisonalves@gmail.com"
+    };
+  </script>
   <script>
     const $ = (id) => document.getElementById(id);
     const CFG = window.LUAU_CONFIG || {};
@@ -269,7 +280,7 @@
     let posFoto = { x: 0.5, y: 0.35 }; // qual parte da foto aparece no círculo (0 a 1)
 
     $("testBanner").hidden = !MODO_TESTE;
-    $("contatoPrivacidade").textContent = CFG.CONTATO_PRIVACIDADE || "[definir contato em config.js]";
+    $("contatoPrivacidade").textContent = CFG.CONTATO_PRIVACIDADE || "[definir contato]";
     LOCAIS.forEach((l, i) => $("estadoSelect").add(new Option(l.estado, i)));
 
     // ---------- Regras ----------
@@ -449,11 +460,34 @@
     const CIRCULO = { x: 572, y: 622, r: 410 };
     const FOLGA = 95; // quanto a foto pode descer, para o logo não cobrir a cabeça
     const carregarImagem = (src) => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
-    const camadas = Promise.all([
-      carregarImagem(window.LUAU_MOLDURA.fundo),
-      carregarImagem(window.LUAU_MOLDURA.frente),
-      document.fonts.load("40px Placa")
-    ]);
+
+    // Baixa a moldura à parte e tenta de novo se a internet falhar
+    const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    async function baixarMoldura() {
+      for (let vez = 0; !window.LUAU_MOLDURA; vez++) {
+        try {
+          await new Promise((ok, erro) => {
+            const t = document.createElement("script");
+            t.src = "moldura.js" + (vez ? `?v=${vez}` : "");
+            t.onload = ok; t.onerror = erro;
+            document.head.append(t);
+          });
+        } catch (e) {
+          if (vez >= 4) throw e;
+          await pausa(1000 * (vez + 1));
+        }
+      }
+      return Promise.all([
+        carregarImagem(window.LUAU_MOLDURA.fundo),
+        carregarImagem(window.LUAU_MOLDURA.frente),
+        document.fonts.load("40px Placa").catch(() => {})
+      ]);
+    }
+    let promessaCamadas = null;
+    function camadas() {
+      promessaCamadas ??= baixarMoldura().catch((e) => { promessaCamadas = null; throw e; });
+      return promessaCamadas;
+    }
 
     // Nomes curtos, para caber na placa
     const LOCAL_CURTO = {
@@ -515,7 +549,7 @@
     }
 
     async function desenharMoldura() {
-      const [fundo, frente] = await camadas;
+      const [fundo, frente] = await camadas();
       const x = $("moldura").getContext("2d");
       x.drawImage(fundo, 0, 0, 1080, 1080);
       if (userPhoto) {
@@ -543,7 +577,9 @@
       $("trocarFoto").hidden = !tem;
       $("moldura").classList.toggle("com-foto", tem);
       $("fotoMsg").textContent = "";
-      if (inscricao.estado) desenharMoldura();
+      if (inscricao.estado) desenharMoldura().catch(() => {
+        $("fotoMsg").textContent = "Sua inscrição está salva, mas a moldura não carregou. Confira a internet e toque em Baixar foto.";
+      });
     }
 
     $("photoInput").addEventListener("change", async (e) => {
@@ -568,7 +604,7 @@
         e.target.value = "";
       }
     });
-    $("zoom").addEventListener("input", desenharMoldura);
+    $("zoom").addEventListener("input", () => desenharMoldura().catch(() => {}));
 
     // Arrastar para escolher a parte da foto que aparece
     let arrasto = null;
@@ -583,7 +619,7 @@
       const { sobraX, sobraY } = medidasDaFoto();
       if (sobraX > 1) posFoto.x = lim(arrasto.px - (e.clientX - arrasto.x) * escala / sobraX);
       posFoto.y = lim(arrasto.py - (e.clientY - arrasto.y) * escala / sobraY);
-      desenharMoldura();
+      desenharMoldura().catch(() => {});
     });
     ["pointerup", "pointercancel"].forEach((t) => $("moldura").addEventListener(t, () => { arrasto = null; }));
 
@@ -629,7 +665,10 @@
     $("pilulaShare").addEventListener("click", () => comFoto(compartilhar));
 
     // Adianta as próximas artes
-    addEventListener("load", () => [2, 3, 4].forEach((n) => { new Image().src = `arte/tela-${n}.webp`; }));
+    addEventListener("load", () => {
+      [2, 3, 4].forEach((n) => { new Image().src = `arte/tela-${n}.webp`; });
+      camadas().catch(() => {});
+    });
   </script>
 </body>
 </html>
