@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2b0a4e" />
+  <meta property="og:title" content="Luau FJU 2027 — Bora participar?" />
+  <meta property="og:description" content="Confirme sua presença e concorra a prêmios." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://convite-luau-fju.vercel.app/arte/previa-link.jpg" />
+  <meta name="description" content="Bora participar do Luau FJU 2027? Confirme sua presença e concorra a prêmios." />
+  <title>Luau FJU 2027 — Bora participar?</title>
+  <link rel="preload" as="image" href="arte/tela-1.webp">
+  <link rel="stylesheet" href="arte/fonte.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* A arte tem 1080 x 1920. --u = 1 pixel da arte na tela. */
+      --w: min(100vw, max(calc(100svh * 0.5625), 340px));
+      --u: calc(var(--w) / 1080);
+      --roxo: #4b0082;
+      --roxo-escuro: #2b0a4e;
+      --rosa: #d6006f;
+      --amarelo: #ffd000;
+      --erro: #b00040;
+      --pincel: 'Caveat Brush', 'Outfit', cursive;
+    }
+    * { box-sizing: border-box; font-family: 'Outfit', system-ui, sans-serif; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100svh; background: linear-gradient(#26083f, #55006f); display: grid; place-items: center; color: var(--roxo-escuro); }
+
+    .screen { display: none; position: relative; width: var(--w); min-height: calc(var(--u) * 1920); background: #55006f; overflow: hidden; }
+    .screen.active { display: block; animation: entra 0.3s ease; }
+    @keyframes entra { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .screen.active, .tremer { animation: none !important; } }
+    .arte { position: absolute; inset: 0 0 auto 0; width: 100%; height: calc(var(--u) * 1920); display: block; pointer-events: none; user-select: none; }
+    .sobre { position: absolute; z-index: 2; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    button { font: inherit; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
+    :is(button, input, select, summary, a):focus-visible, .foto:focus-within { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--roxo); }
+    .area { background: transparent; border-radius: 999px; }
+    .area:active { background: rgba(255, 255, 255, 0.25); }
+
+    .btn { min-height: 46px; padding: 8px 12px; border-radius: 999px; font-family: var(--pincel); font-size: max(19px, calc(var(--u) * 54)); line-height: 1.05; color: var(--roxo); background: linear-gradient(#ffdf00, #ffab00); box-shadow: calc(var(--u) * 10) calc(var(--u) * 12) 0 #3d0068; transition: transform 0.12s; }
+    .btn:active { transform: translate(2px, 3px); }
+    .btn:disabled { opacity: 0.7; cursor: wait; }
+    .btn.rosa { background: var(--rosa); color: #fff; }
+    .btn.branco { background: #fff; }
+    .voltar { top: calc(var(--u) * 28); left: calc(var(--u) * 28); width: 44px; height: 44px; border-radius: 50%; background: rgba(43, 10, 78, 0.75); color: #fff; font-size: 22px; line-height: 1; padding: 0; }
+
+    .test-banner { position: fixed; z-index: 9; top: 0; left: 50%; transform: translateX(-50%); background: var(--amarelo); color: var(--roxo-escuro); font-weight: 700; font-size: 12px; padding: 4px 12px; border-radius: 0 0 10px 10px; white-space: nowrap; pointer-events: none; }
+
+    /* Tela 1 */
+    #estadoSelect { left: calc(var(--u) * 168); width: calc(var(--u) * 744); top: calc(var(--u) * 1502); height: calc(var(--u) * 108); padding: 0 calc(var(--u) * 90) 0 calc(var(--u) * 44); border-radius: 999px; border: calc(var(--u) * 6) solid var(--roxo); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234b0082' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right calc(var(--u) * 40) center / calc(var(--u) * 38); -webkit-appearance: none; appearance: none; color: var(--roxo); font-weight: 700; font-size: max(16px, calc(var(--u) * 44)); text-overflow: ellipsis; }
+    .tremer { animation: tremer 0.35s; }
+    @keyframes tremer { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .balao { left: 8%; right: 8%; text-align: center; font-weight: 700; font-size: 15px; color: #fff; }
+    .balao:not(:empty)::before { content: "⚠ "; }
+
+    /* Tela 2 */
+    .local { left: calc(var(--u) * 80); right: calc(var(--u) * 80); top: calc(var(--u) * 690); height: calc(var(--u) * 510); display: flex; align-items: center; }
+    .local dl { width: 100%; margin: 0; max-height: 100%; overflow: auto; background: rgba(255, 255, 255, 0.94); border-radius: calc(var(--u) * 50); padding: calc(var(--u) * 34) calc(var(--u) * 48); box-shadow: calc(var(--u) * 14) calc(var(--u) * 16) 0 #56008a; }
+    .local .uf { margin: 0 0 calc(var(--u) * 12); font-family: var(--pincel); font-size: calc(var(--u) * 76); line-height: 1; color: var(--rosa); }
+    .local div { display: grid; grid-template-columns: calc(var(--u) * 190) 1fr; gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 12); font-size: max(13px, calc(var(--u) * 38)); line-height: 1.22; }
+    .local dt { font-weight: 700; color: var(--roxo); }
+    .local dd { margin: 0; font-weight: 600; }
+    .local .quando { font-weight: 800; }
+    .opcoes { left: calc(var(--u) * 60); right: calc(var(--u) * 60); top: calc(var(--u) * 1552); display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 30) calc(var(--u) * 24); }
+    .opcoes .btn { padding: 4px 0; font-size: max(16px, calc(var(--u) * 50)); white-space: nowrap; min-height: max(44px, calc(var(--u) * 130)); background: #fff; }
+    .opcoes .btn:last-child { grid-column: span 2; background: var(--rosa); color: #fff; }
+
+    /* Tela 3 */
+    #screen3 { padding: calc(var(--u) * 712) calc(var(--u) * 56) calc(var(--u) * 60); }
+    #irForm { left: calc(var(--u) * 200); top: calc(var(--u) * 530); width: calc(var(--u) * 690); height: calc(var(--u) * 125); border-radius: 12px; }
+    form { position: relative; z-index: 2; background: rgba(255, 255, 255, 0.96); border-radius: 22px; padding: 14px 14px 18px; box-shadow: calc(var(--u) * 14) calc(var(--u) * 16) 0 #56008a; }
+    .dois { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 0 8px; align-items: start; }
+    @media (max-width: 339px) { .dois { grid-template-columns: 1fr; } }
+    .campo label { display: block; font-size: 14px; font-weight: 700; color: var(--roxo); margin: 8px 0 3px; }
+    .campo input { width: 100%; min-width: 0; height: 44px; padding: 0 8px; border-radius: 12px; border: 2px solid #8a6aa8; background: #fff; color: var(--roxo-escuro); font-size: 16px; -webkit-appearance: none; appearance: none; }
+    input[aria-invalid="true"] { border-color: var(--erro); }
+    form :focus-visible { outline-color: var(--rosa); box-shadow: none; }
+    .field-error { color: var(--erro); font-size: 13px; font-weight: 700; margin-top: 3px; }
+    .field-error:empty { display: none; }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.35; margin-top: 12px; cursor: pointer; }
+    .check input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--rosa); }
+    details { margin-top: 8px; font-size: 13px; line-height: 1.45; }
+    summary { cursor: pointer; color: var(--roxo); font-weight: 700; padding: 6px 0; text-decoration: underline; }
+    details p { margin: 6px 0; }
+    form .btn { width: 100%; margin-top: 10px; }
+
+    /* Tela 4 */
+    #moldura { left: calc(var(--u) * 150); top: calc(var(--u) * 536); width: calc(var(--u) * 780); height: calc(var(--u) * 780); border-radius: calc(var(--u) * 36); box-shadow: 0 calc(var(--u) * 14) calc(var(--u) * 40) rgba(43, 10, 78, 0.55); display: block; }
+    #moldura.com-foto { touch-action: none; cursor: grab; }
+    .foto { left: calc(var(--u) * 410); top: calc(var(--u) * 810); width: calc(var(--u) * 450); height: calc(var(--u) * 300); display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; cursor: pointer; color: var(--roxo); font-family: var(--pincel); font-size: max(19px, calc(var(--u) * 58)); line-height: 1.05; border-radius: 14px; }
+    .foto svg { width: calc(var(--u) * 120); color: var(--rosa); }
+    .foto input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .zoom { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; color: #fff; font-size: 14px; font-weight: 600; }
+    .zoom input { width: 100%; height: 28px; margin: 0; accent-color: var(--amarelo); }
+    .acoes { left: calc(var(--u) * 70); right: calc(var(--u) * 70); top: calc(var(--u) * 1536); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 28); }
+    .acoes .btn { display: grid; place-items: center; }
+    .acoes .link { background: none; color: #fff; text-decoration: underline; font-size: 15px; min-height: 40px; display: grid; place-items: center; cursor: pointer; position: relative; }
+    #fotoMsg { grid-column: 1 / -1; color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
+    #fotoMsg:empty { display: none; }
+  </style>
+</head>
+<body>
+  <div class="test-banner" id="testBanner" hidden>MODO TESTE: nada é salvo</div>
+
+  <main>
+    <!-- TELA 1 -->
+    <section class="screen active" id="screen1">
+      <img class="arte" src="arte/tela-1.webp" alt="Luau FJU, a curtida forever. Muita música, teatro musical, sorteio de prêmios, palestra e muito mais." />
+      <h1 class="sr">Luau FJU 2027</h1>
+      <label class="sr" for="estadoSelect">De qual estado você vai participar?</label>
+      <select class="sobre" id="estadoSelect"><option value="">Qual é o seu estado?</option></select>
+      <button class="sobre area" id="btnStart" type="button" aria-label="Bora participar? Clique aqui" style="left:calc(var(--u)*168);top:calc(var(--u)*1620);width:calc(var(--u)*744);height:calc(var(--u)*136)"></button>
+      <div class="sobre balao" id="estadoErro" role="alert" style="top:calc(var(--u)*1775)"></div>
+    </section>
+
+    <!-- TELA 2 -->
+    <section class="screen" id="screen2">
+      <img class="arte" src="arte/tela-2.webp" alt="" />
+      <h2 class="sr" tabindex="-1">Que legal! Você vai vir sozinho ou vai trazer seus amigos?</h2>
+      <button class="sobre voltar" type="button" data-ir="1" aria-label="Voltar">←</button>
+      <div class="sobre local">
+        <dl>
+          <dd class="uf" id="infoEstado"></dd>
+          <div><dt>Quando</dt><dd class="quando" id="infoDataHora"></dd></div>
+          <div><dt>Local</dt><dd id="infoLocal"></dd></div>
+          <div id="linhaEndereco"><dt>Endereço</dt><dd id="infoEndereco"></dd></div>
+        </dl>
+      </div>
+      <div class="sobre opcoes" id="opcoes">
+        <button class="btn" type="button" data-v="Só eu">Só eu</button>
+        <button class="btn" type="button" data-v="1 Convidado">+1 amigo</button>
+        <button class="btn" type="button" data-v="2 Convidados">+2 amigos</button>
+        <button class="btn" type="button" data-v="3 Convidados">+3 amigos</button>
+        <button class="btn" type="button" data-v="4 Convidados">+4 amigos</button>
+        <button class="btn" type="button" data-v="5 Convidados">+5 amigos</button>
+        <button class="btn" type="button" data-v="Mais de 5 convidados">Mais de 5</button>
+      </div>
+    </section>
+
+    <!-- TELA 3 -->
+    <section class="screen" id="screen3">
+      <img class="arte" src="arte/tela-3.webp" alt="" />
+      <h2 class="sr" tabindex="-1">E para finalizar, a gente vai sortear uns prêmios muito legais no evento. Preencha para concorrer.</h2>
+      <button class="sobre voltar" type="button" data-ir="2" aria-label="Voltar">←</button>
+      <button class="sobre area" id="irForm" type="button" aria-label="Clica aqui para concorrer"></button>
+      <form id="raffleForm" novalidate>
+        <div class="campo">
+          <label for="nome">Nome completo</label>
+          <input id="nome" type="text" autocomplete="name" maxlength="120" aria-describedby="nomeErro" />
+          <div class="field-error" id="nomeErro"></div>
+        </div>
+        <div class="campo">
+          <label for="whatsapp">WhatsApp com DDD</label>
+          <input id="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(11) 99999-9999" aria-describedby="whatsappErro" />
+          <div class="field-error" id="whatsappErro"></div>
+        </div>
+        <div class="dois">
+          <div class="campo">
+            <label for="nascimento">Nascimento</label>
+            <input id="nascimento" type="date" min="1900-01-01" autocomplete="bday" aria-describedby="nascimentoErro" />
+            <div class="field-error" id="nascimentoErro"></div>
+          </div>
+          <div class="campo">
+            <label for="cpf">CPF</label>
+            <input id="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" aria-describedby="cpfErro" />
+            <div class="field-error" id="cpfErro"></div>
+          </div>
+        </div>
+        <label class="check" for="aceite">
+          <input id="aceite" type="checkbox" aria-describedby="aceiteErro" />
+          <span>Li o aviso de privacidade e autorizo o uso dos meus dados para confirmar presença e participar do sorteio.</span>
+        </label>
+        <div class="field-error" id="aceiteErro"></div>
+        <div id="responsavelBox" hidden>
+          <label class="check" for="responsavel">
+            <input id="responsavel" type="checkbox" aria-describedby="responsavelErro" />
+            <span>Tenho menos de 18 anos, e meu pai, minha mãe ou responsável leu o aviso e autorizou a minha inscrição.</span>
+          </label>
+          <div class="field-error" id="responsavelErro"></div>
+        </div>
+        <details>
+          <summary>Aviso de privacidade (LGPD)</summary>
+          <p><strong>Quem usa:</strong> a organização do Luau FJU (Força Jovem Universal).</p>
+          <p><strong>Quais dados:</strong> estado, número de convidados, nome, WhatsApp, data de nascimento e CPF.</p>
+          <p><strong>Para quê:</strong> confirmar presença, estimar o público, garantir uma inscrição por pessoa, fazer o sorteio e avisar quem ganhar. Os dados não são vendidos nem usados para outra finalidade.</p>
+          <p><strong>Quem vê:</strong> só os organizadores com acesso ao painel. O convite usa um serviço de banco de dados contratado para guardar as informações.</p>
+          <p><strong>Sua foto:</strong> a moldura é montada no seu aparelho. A foto não é enviada para nós.</p>
+          <p><strong>Seus direitos:</strong> você pode consultar, corrigir ou apagar seus dados e retirar esta autorização quando quiser. Contato: <strong id="contatoPrivacidade"></strong></p>
+        </details>
+        <div class="field-error" id="envioErro" role="alert"></div>
+        <button class="btn rosa" type="submit" id="btnEnviar">Confirmar presença</button>
+      </form>
+    </section>
+
+    <!-- TELA 4 -->
+    <section class="screen" id="screen4">
+      <img class="arte" src="arte/tela-4.webp" alt="" />
+      <h2 class="sr" tabindex="-1">Pronto! Sua presença está confirmada. Te esperamos no Luau FJU 2027.</h2>
+      <canvas class="sobre" id="moldura" width="1080" height="1080" role="img" aria-label="Moldura do Luau FJU com data, hora, local e a sua foto"></canvas>
+      <label class="sobre foto" id="fotoVazia">
+        <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="11" r="4"/></svg>
+        Colocar minha foto
+        <input type="file" id="photoInput" accept="image/*" />
+      </label>
+      <button class="sobre area" id="pilulaShare" type="button" aria-label="Agora, compartilha essa foto com seus amigos" style="left:calc(var(--u)*108);top:calc(var(--u)*1335);width:calc(var(--u)*850);height:calc(var(--u)*170);transform:rotate(-2.4deg)"></button>
+      <div class="sobre acoes">
+        <button class="btn" id="btnShare" type="button">Compartilhar</button>
+        <button class="btn branco" id="btnDownload" type="button">Baixar foto</button>
+        <label class="zoom" id="zoomBox" hidden><span>Arraste a foto • Zoom</span><input type="range" id="zoom" min="1" max="3" step="0.02" value="1" /></label>
+        <div id="fotoMsg" role="status"></div>
+        <label class="link" for="photoInput" id="trocarFoto" hidden>Trocar foto</label>
+        <button class="link" id="btnNovo" type="button">Nova inscrição</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="moldura.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const CFG = window.LUAU_CONFIG || {};
+    const CONFIGURADO = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+    const LOCALHOST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+    // Só no computador: sem banco configurado ou abrindo pelo TESTAR.html
+    const MODO_TESTE = LOCALHOST && (!CONFIGURADO || new URLSearchParams(location.search).has("teste"));
+    const ACEITE_VERSAO = "2026-12-29";
+    const AC = "A confirmar";
+
+    // Locais copiados da aba LUAU 27 em 29/12/2026: [estado, local, endereço, dia, horário]
+    const LOCAIS = [
+      ["Acre", "Concha Acústica", "Tv. Felisbela do Nascimento - Capoeira, Rio Branco - AC", "10/01/2027", "15h30"],
+      ["Alagoas", "Esplanada Catedral", "Av. Comendador Gustavo Paiva, 3076 - Mangabeiras", "09/01/2027", "15h30"],
+      ["Amapá", AC, AC, AC, AC],
+      ["Amazonas", "Catedral do AM", "Av. Constantino Nery, 1515", "31/01/2027", "14h"],
+      ["Bahia", "Estacionamento do Jardim de Alah", "Av. Octávio Mangabeira, S/N, Salvador", "10/01/2027", "14h"],
+      ["Ceará", "Praça José de Alencar (ao lado do Santuário da Fé)", "R. Gen. Sampaio, S/N - Centro, Fortaleza - CE", "17/01/2027", "15h"],
+      ["Distrito Federal", "Parque da Cidade - Setor 11", "Srps - Plano Piloto, Brasília - DF, 70655-775", "09/01/2027", "15h"],
+      ["Espírito Santo", "Parque Pedra da Cebola", "R. Ana Viêira Mafra, s/n - Mata da Praia, Vitória - ES, 29066-010", "10/01/2027", "15h"],
+      ["Goiás", "Estacionamento Catedral", "Av. Goiás, 1.449 - Centro", "16/01/2027", "16h"],
+      ["Maranhão", "Estacionamento ao lado da Catedral", "Rua Oswaldo Cruz, 1600", "16/01/2027", "15h"],
+      ["Mato Grosso", "Orla do Porto", "Av. Manoel José de Arruda", "24/01/2027", "16h"],
+      ["Mato Grosso do Sul", "Esplanada da Catedral", "Av. Mato Grosso, 921, Centro", "10/01/2027", "16h"],
+      ["Minas Gerais", "Terrazo 367", "Rua Gabriela de Melo, Olhos D'Água", "24/01/2027", "14h"],
+      ["Pará", "Templo auxiliar (estacionamento)", "BR 316, km 1, nº 318 - Castanheira", "09/01/2027", "14h"],
+      ["Paraíba", "Esplanada da Catedral", "Av. Epitácio Pessoa, 2000 - Expedicionários", "09/01/2027", "15h"],
+      ["Paraná", "Em frente ao Templo", "Rua Piquiri, 44", "16/01/2027", "15h"],
+      ["Pernambuco", "Rua da Aurora", "Rua da Aurora, em frente ao Ginásio Pernambucano", "17/01/2027", "14h"],
+      ["Piauí", "Parque da Cidadania", "Av. Frei Serafim, 110 - Cabral, Teresina - PI, 64000-590", "09/01/2027", "16h"],
+      ["Rio de Janeiro", "Parque Rita Lee", "Av. Embaixador Abelardo Bueno - Barra Olímpica, Rio de Janeiro - RJ, 22775-039", "09/01/2027", "15h"],
+      // A planilha traz 31/01/2026 (ano passado). Troque AC pela data certa quando confirmar.
+      ["Rio Grande do Norte", "Prainha Natal (Arena)", "Av. Senador Dinarte Medeiros Mariz, 4077 - Ponta Negra, Natal - RN, 59090-002", AC, "14h"],
+      ["Rio Grande do Sul", "Praça João Goulart", "Av. Pres. Getúlio Vargas, 1937 - Bela Vista, Alvorada - RS, 94824-080", "17/01/2027", "14h"],
+      ["Rondônia", "Parque Circuito", "Av. Lauro Sodré, 2983 - Olaria, Porto Velho - RO, 76803-460", "31/01/2027", "15h"],
+      ["Roraima", "Parque Anauá (a confirmar)", "Av. Brigadeiro Eduardo Gomes, 2207-2109, Dos Estados", "24/01/2027", "17h"],
+      ["Santa Catarina", "Cabeceira insular (lado da ilha) da Ponte Hercílio Luz", "Alameda Adolfo Konder, Centro, Florianópolis/SC, 88010-140", "09/01/2027", "16h"],
+      ["São Paulo", "Esplanada do Templo de Salomão", "Av. Celso Garcia, 605", "09/01/2027", "15h"],
+      ["Sergipe", "Centro de Criatividade", "R. Dom Bôsco, 119-149 - Getúlio Vargas, Aracaju - SE, 49050-220", "10/01/2027", "14h"],
+      ["Tocantins", AC, AC, AC, AC]
+    ].map(([estado, local, endereco, dia, horario]) => ({ estado, local, endereco, dia, horario }));
+
+    let inscricao = {};
+    let userPhoto = null;
+    let posFoto = { x: 0.5, y: 0.35 }; // qual parte da foto aparece no círculo (0 a 1)
+
+    $("testBanner").hidden = !MODO_TESTE;
+    $("contatoPrivacidade").textContent = CFG.CONTATO_PRIVACIDADE || "[definir contato em config.js]";
+    LOCAIS.forEach((l, i) => $("estadoSelect").add(new Option(l.estado, i)));
+
+    // ---------- Regras ----------
+    const soDigitos = (v) => v.replace(/\D/g, "");
+
+    function cpfValido(valor) {
+      const d = soDigitos(valor);
+      if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+      for (const n of [9, 10]) {
+        let soma = 0;
+        for (let i = 0; i < n; i++) soma += Number(d[i]) * (n + 1 - i);
+        if ((soma * 10) % 11 % 10 !== Number(d[n])) return false;
+      }
+      return true;
+    }
+
+    function hojeISO() {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    }
+
+    function nascimentoValido(iso) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(iso) && iso >= "1900-01-01" && iso <= hojeISO();
+    }
+
+    function menorDeIdade(iso) {
+      if (!nascimentoValido(iso)) return false;
+      const [a, m, d] = hojeISO().split("-").map(Number);
+      const [na, nm, nd] = iso.split("-").map(Number);
+      const idade = a - na - (m < nm || (m === nm && d < nd) ? 1 : 0);
+      return idade < 18;
+    }
+
+    function mostrarErro(campo, msg) {
+      $(campo + "Erro").textContent = msg;
+      $(campo).setAttribute("aria-invalid", msg ? "true" : "false");
+      return !msg;
+    }
+
+    const REGRAS = {
+      nome: () => /\S+\s+\S+/.test($("nome").value.trim()) && $("nome").value.trim().length >= 5 ? "" : "Digite nome e sobrenome.",
+      whatsapp: () => /^[1-9]\d{9,10}$/.test(soDigitos($("whatsapp").value)) ? "" : "Digite o WhatsApp com DDD.",
+      nascimento: () => nascimentoValido($("nascimento").value) ? "" : "Confira a data de nascimento.",
+      cpf: () => cpfValido($("cpf").value) ? "" : "CPF inválido. Confira os números.",
+      aceite: () => $("aceite").checked ? "" : "Para se inscrever, é preciso aceitar.",
+      responsavel: () => !menorDeIdade($("nascimento").value) || $("responsavel").checked ? "" : "Peça a autorização do seu responsável."
+    };
+    const validar = (campo) => mostrarErro(campo, REGRAS[campo]());
+
+    // ---------- Navegação ----------
+    function irPara(num) {
+      document.querySelectorAll(".screen").forEach((s, i) => s.classList.toggle("active", i + 1 === num));
+      window.scrollTo(0, 0);
+      document.querySelector(`#screen${num} h2`)?.focus({ preventScroll: true });
+    }
+    document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => irPara(Number(b.dataset.ir))));
+
+    $("estadoSelect").addEventListener("change", () => { $("estadoErro").textContent = ""; });
+    $("btnStart").addEventListener("click", () => {
+      const sel = $("estadoSelect");
+      if (sel.value === "") {
+        $("estadoErro").textContent = "Escolha o seu estado primeiro.";
+        sel.classList.remove("tremer"); void sel.offsetWidth; sel.classList.add("tremer");
+        sel.focus();
+        return;
+      }
+      Object.assign(inscricao, LOCAIS[Number(sel.value)]);
+      $("infoEstado").textContent = inscricao.estado;
+      $("infoLocal").textContent = inscricao.local;
+      $("infoEndereco").textContent = inscricao.endereco;
+      $("linhaEndereco").hidden = inscricao.endereco === AC;
+      $("infoDataHora").textContent = inscricao.dia === AC ? AC : `${inscricao.dia} às ${inscricao.horario}`;
+      irPara(2);
+    });
+
+    $("opcoes").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-v]");
+      if (!b) return;
+      inscricao.convidados = b.dataset.v;
+      irPara(3);
+    });
+    $("irForm").addEventListener("click", () => $("nome").focus());
+
+    // ---------- Máscaras ----------
+    $("cpf").addEventListener("input", (e) => {
+      const d = soDigitos(e.target.value).slice(0, 11);
+      e.target.value = d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+      if (d.length === 11) validar("cpf"); else mostrarErro("cpf", "");
+    });
+    $("whatsapp").addEventListener("input", (e) => {
+      let d = soDigitos(e.target.value);
+      if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+      d = d.slice(0, 11);
+      const corte = d.length > 10 ? 7 : 6;
+      e.target.value = d.length <= 2 ? d : `(${d.slice(0, 2)}) ${d.slice(2, corte)}${d.length > corte ? "-" + d.slice(corte) : ""}`;
+    });
+    $("nascimento").addEventListener("change", () => {
+      const menor = menorDeIdade($("nascimento").value);
+      $("responsavelBox").hidden = !menor;
+      if (!menor) $("responsavel").checked = false;
+    });
+    // Ao sair do campo só mostra erro; limpar aqui moveria o botão durante o clique
+    ["nome", "whatsapp", "nascimento", "cpf"].forEach((c) => $(c).addEventListener("blur", () => { if ($(c).value && REGRAS[c]()) validar(c); }));
+    ["nome", "whatsapp", "nascimento"].forEach((c) => $(c).addEventListener("input", () => { if (!REGRAS[c]()) mostrarErro(c, ""); }));
+    ["aceite", "responsavel"].forEach((c) => $(c).addEventListener("change", () => validar(c)));
+
+    // ---------- Envio ----------
+    async function salvar(dados) {
+      if (MODO_TESTE) return;
+      if (!CONFIGURADO) throw new Error("As inscrições ainda não foram abertas.");
+      let res;
+      try {
+        res = await fetch(`${CFG.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/inscricoes_luau_fju`, {
+          method: "POST",
+          headers: { apikey: CFG.SUPABASE_ANON_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify(dados)
+        });
+      } catch {
+        throw new Error("Sem conexão. Confira a internet e tente de novo.");
+      }
+      if (res.ok) return;
+      const erro = await res.json().catch(() => ({}));
+      if (erro.code === "23505") throw Object.assign(new Error("Este CPF já está inscrito. Só vale uma inscrição por CPF."), { campo: "cpf" });
+      if ((erro.message || "").includes("cpf_invalido")) throw Object.assign(new Error("CPF inválido. Confira os números."), { campo: "cpf" });
+      throw new Error("Não foi possível salvar sua inscrição. Tente de novo em instantes.");
+    }
+
+    $("raffleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("envioErro").textContent = "";
+      const invalidos = Object.keys(REGRAS).filter((c) => !validar(c));
+      if (invalidos.length) { $(invalidos[0]).focus(); return; }
+
+      const btn = $("btnEnviar");
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+      try {
+        await salvar({
+          estado: inscricao.estado,
+          local: inscricao.local,
+          endereco: inscricao.endereco,
+          dia: inscricao.dia,
+          horario: inscricao.horario,
+          convidados: inscricao.convidados,
+          nome_completo: $("nome").value.trim().replace(/\s+/g, " "),
+          whatsapp: soDigitos($("whatsapp").value),
+          data_nascimento: $("nascimento").value,
+          cpf: soDigitos($("cpf").value),
+          aceite_lgpd: $("aceite").checked,
+          aceite_versao: ACEITE_VERSAO,
+          autorizacao_responsavel: $("responsavel").checked
+        });
+        atualizarFoto();
+        irPara(4);
+      } catch (err) {
+        if (err.campo) { mostrarErro(err.campo, err.message); $(err.campo).focus(); }
+        else $("envioErro").textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar presença";
+      }
+    });
+
+    $("btnNovo").addEventListener("click", () => {
+      inscricao = {};
+      userPhoto = null;
+      $("raffleForm").reset();
+      $("photoInput").value = "";
+      $("zoom").value = 1;
+      $("estadoSelect").value = "";
+      $("responsavelBox").hidden = true;
+      Object.keys(REGRAS).forEach((c) => mostrarErro(c, ""));
+      atualizarFoto();
+      irPara(1);
+    });
+
+    // ---------- Foto ----------
+    const CIRCULO = { x: 572, y: 622, r: 410 };
+    const FOLGA = 95; // quanto a foto pode descer, para o logo não cobrir a cabeça
+    const carregarImagem = (src) => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+    const camadas = Promise.all([
+      carregarImagem(window.LUAU_MOLDURA.fundo),
+      carregarImagem(window.LUAU_MOLDURA.frente),
+      document.fonts.load("40px Placa")
+    ]);
+
+    // Nomes curtos, para caber na placa
+    const LOCAL_CURTO = {
+      "Bahia": "Jardim de Alah", "Ceará": "Praça José de Alencar", "Distrito Federal": "Parque da Cidade",
+      "Maranhão": "Ao lado da Catedral", "Pará": "Templo auxiliar", "Roraima": "Parque Anauá",
+      "Santa Catarina": "Ponte Hercílio Luz", "São Paulo": "Templo de Salomão"
+    };
+
+    function textosDasPlacas() {
+      const local = LOCAL_CURTO[inscricao.estado] || (inscricao.local === AC ? "Local em breve" : inscricao.local);
+      if (inscricao.dia === AC) return ["Data em\nbreve", local, inscricao.estado];
+      const [d, m, a] = inscricao.dia.split("/").map(Number);
+      const data = new Date(a, m - 1, d);
+      const semana = data.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "");
+      return [`${semana}\n${d} de ${data.toLocaleDateString("pt-BR", { month: "long" })}`, `Às ${inscricao.horario}`, local];
+    }
+
+    function escreverPlaca(x, texto, y, altura) {
+      const larg = 256, alt = altura - 22;
+      texto = texto.toLocaleUpperCase("pt-BR");
+      let linhas, tam = 54;
+      for (; tam > 16; tam--) {
+        x.font = `${tam}px Placa, sans-serif`;
+        linhas = texto.split("\n").flatMap((parte) => {
+          const saida = [""];
+          for (const p of parte.split(" ")) {
+            const junto = (saida[saida.length - 1] + " " + p).trim();
+            if (x.measureText(junto).width <= larg) saida[saida.length - 1] = junto; else saida.push(p);
+          }
+          return saida.filter(Boolean);
+        });
+        if (linhas.length * tam * 1.08 <= alt && linhas.every((l) => x.measureText(l).width <= larg)) break;
+      }
+      x.save();
+      x.translate(160, y); x.scale(0.86, 0.86); x.rotate(-3 * Math.PI / 180);
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.shadowColor = "rgba(0,10,50,.7)"; x.shadowBlur = 6; x.shadowOffsetY = 3;
+      x.fillStyle = "#fff";
+      linhas.forEach((l, i) => x.fillText(l, 0, (i - (linhas.length - 1) / 2) * tam * 1.08 + tam * 0.05));
+      x.restore();
+    }
+
+    function medidasDaFoto() {
+      const lado = CIRCULO.r * 2, z = Number($("zoom").value);
+      const k = Math.max(lado / userPhoto.width, lado / userPhoto.height) * z;
+      const w = userPhoto.width * k, h = userPhoto.height * k;
+      return {
+        w, h, sobraX: w - lado, sobraY: h - lado + FOLGA,
+        esq: CIRCULO.x - CIRCULO.r - (w - lado) * posFoto.x,
+        topo: CIRCULO.y - CIRCULO.r + FOLGA - (h - lado + FOLGA) * posFoto.y
+      };
+    }
+    const lim = (v) => Math.min(1, Math.max(0, v));
+
+    // Começa com a altura provável do rosto no meio da área livre
+    function centralizarFoto() {
+      const { h, sobraY } = medidasDaFoto();
+      posFoto = { x: 0.5, y: lim((CIRCULO.y - CIRCULO.r + FOLGA - (610 - h * 0.38)) / sobraY) };
+    }
+
+    async function desenharMoldura() {
+      const [fundo, frente] = await camadas;
+      const x = $("moldura").getContext("2d");
+      x.drawImage(fundo, 0, 0, 1080, 1080);
+      if (userPhoto) {
+        const { w, h, esq, topo } = medidasDaFoto();
+        x.save();
+        x.beginPath(); x.arc(CIRCULO.x, CIRCULO.y, CIRCULO.r, 0, Math.PI * 2); x.clip();
+        x.drawImage(userPhoto, esq, topo, w, h);
+        if (topo > CIRCULO.y - CIRCULO.r) { // completa a sobra de cima com a foto espelhada
+          x.translate(0, 2 * topo + 1); x.scale(1, -1);
+          x.drawImage(userPhoto, esq, topo, w, h);
+        }
+        x.restore();
+      }
+      x.drawImage(frente, 0, 0, 1080, 1080);
+      const [data, hora, local] = textosDasPlacas();
+      escreverPlaca(x, data, 520, 132);
+      escreverPlaca(x, hora, 650, 112);
+      escreverPlaca(x, local, 776, 128);
+    }
+
+    function atualizarFoto() {
+      const tem = Boolean(userPhoto);
+      $("fotoVazia").hidden = tem;
+      $("zoomBox").hidden = !tem;
+      $("trocarFoto").hidden = !tem;
+      $("moldura").classList.toggle("com-foto", tem);
+      $("fotoMsg").textContent = "";
+      if (inscricao.estado) desenharMoldura();
+    }
+
+    $("photoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await carregarImagem(url);
+        // Reduz fotos muito grandes para o ajuste ficar leve no celular
+        const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        userPhoto = c;
+        $("zoom").value = 1;
+        centralizarFoto();
+        atualizarFoto();
+      } catch {
+        $("fotoMsg").textContent = "Não consegui abrir essa foto. Tente outra.";
+      } finally {
+        URL.revokeObjectURL(url);
+        e.target.value = "";
+      }
+    });
+    $("zoom").addEventListener("input", desenharMoldura);
+
+    // Arrastar para escolher a parte da foto que aparece
+    let arrasto = null;
+    $("moldura").addEventListener("pointerdown", (e) => {
+      if (!userPhoto) return;
+      arrasto = { x: e.clientX, y: e.clientY, px: posFoto.x, py: posFoto.y };
+      $("moldura").setPointerCapture(e.pointerId);
+    });
+    $("moldura").addEventListener("pointermove", (e) => {
+      if (!arrasto || !userPhoto) return;
+      const escala = 1080 / $("moldura").getBoundingClientRect().width;
+      const { sobraX, sobraY } = medidasDaFoto();
+      if (sobraX > 1) posFoto.x = lim(arrasto.px - (e.clientX - arrasto.x) * escala / sobraX);
+      posFoto.y = lim(arrasto.py - (e.clientY - arrasto.y) * escala / sobraY);
+      desenharMoldura();
+    });
+    ["pointerup", "pointercancel"].forEach((t) => $("moldura").addEventListener(t, () => { arrasto = null; }));
+
+    async function gerarFoto() {
+      await desenharMoldura();
+      return new Promise((ok, erro) => $("moldura").toBlob((b) => b ? ok(b) : erro(new Error("sem imagem")), "image/jpeg", 0.92));
+    }
+
+    function nomeArquivo() {
+      return `eu-vou-luau-fju-${(inscricao.estado || "brasil").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-")}.jpg`;
+    }
+    function baixar(blob) {
+      const a = document.createElement("a");
+      a.download = nomeArquivo();
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }
+
+    // Sem foto ainda: os botões abrem a escolha da foto
+    async function comFoto(acao) {
+      if (!userPhoto) { $("fotoMsg").textContent = "Coloque sua foto primeiro."; $("photoInput").click(); return; }
+      try { await acao(await gerarFoto()); }
+      catch (err) { if (err.name !== "AbortError") $("fotoMsg").textContent = "Não deu certo. Tente de novo."; }
+    }
+
+    $("btnDownload").addEventListener("click", () => comFoto(async (blob) => { baixar(blob); $("fotoMsg").textContent = "Foto baixada!"; }));
+
+    async function compartilhar(blob) {
+      const link = location.protocol.startsWith("http") ? ` ${location.origin}${location.pathname}` : "";
+      const texto = `Eu já confirmei presença no Luau FJU 2027 (${inscricao.estado})! Bora também?${link}`;
+      const arquivo = new File([blob], nomeArquivo(), { type: "image/jpeg" });
+      if (navigator.canShare?.({ files: [arquivo] })) {
+        await navigator.share({ files: [arquivo], text: texto });
+        return;
+      }
+      // Computador: baixa a foto e abre o WhatsApp com o texto
+      baixar(blob);
+      $("fotoMsg").textContent = "Foto baixada! Anexe na conversa do WhatsApp.";
+      window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+    }
+    $("btnShare").addEventListener("click", () => comFoto(compartilhar));
+    $("pilulaShare").addEventListener("click", () => comFoto(compartilhar));
+
+    // Adianta as próximas artes
+    addEventListener("load", () => [2, 3, 4].forEach((n) => { new Image().src = `arte/tela-${n}.webp`; }));
+  </script>
+</body>
+</html>

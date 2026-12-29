@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Administrativo — Luau FJU Forever</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f1fb;
+      --panel: #ffffff;
+      --soft: #f0e9fa;
+      --border: #d9cdea;
+      --field: #8a78a8;
+      --accent: #4a1490;
+      --pink: #c4125f;
+      --green: #12753a;
+      --text: #1c0a36;
+      --muted: #56456f;
+    }
+
+    * { box-sizing: border-box; font-family: 'Outfit', system-ui, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container { max-width: 1320px; margin: 0 auto; }
+
+    /* Login */
+    .login-box {
+      max-width: 400px;
+      margin: 80px auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(74, 20, 144, 0.12);
+    }
+
+    .login-box h1 { margin: 0 0 6px; color: var(--accent); font-size: 24px; }
+    .login-box p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    .brand small { color: var(--muted); font-size: 12px; }
+
+    /* KPIs */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .kpi small { color: var(--text); font-size: 14px; font-weight: 600; }
+    .kpi em { display: block; font-style: normal; font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .kpi strong { display: block; font-size: 38px; line-height: 1.1; font-weight: 800; margin-top: 6px; color: var(--text); }
+    .kpi.destaque { background: var(--accent); border-color: var(--accent); }
+    .kpi.destaque small, .kpi.destaque em, .kpi.destaque strong { color: #fff; }
+
+    /* Grid principal */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input, select {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--field);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+      background: var(--pink);
+    }
+    button.yellow { color: #1c0a36; background: #ffc400; }
+    button.green { background: var(--green); }
+    button.ghost { background: #fff; border: 1px solid var(--field); color: var(--text); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid #e8dff3;
+      white-space: nowrap;
+    }
+    th { color: var(--accent); font-size: 13px; font-weight: 700; }
+    tr.selectable:hover { background: var(--soft); cursor: pointer; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--soft);
+      color: var(--accent);
+    }
+
+    .pill.ganhou { background: var(--green); color: #fff; }
+
+    .winner-box {
+      background: #fff4c7;
+      border: 1px solid #b88a00;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .detail-row { margin-bottom: 10px; }
+    .detail-row small { display: block; color: var(--muted); font-size: 13px; }
+    .detail-row strong { font-size: 16px; color: var(--text); }
+
+    .scope { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+    .scope label { font-weight: 700; color: var(--accent); }
+    .scope select { min-width: 240px; font-size: 17px; font-weight: 600; }
+    .scope .msg { margin: 0; flex: 1 1 260px; }
+    .rank-wrap { max-height: 400px; overflow: auto; }
+    .rank-wrap th { position: sticky; top: 0; background: var(--panel); }
+    .rank-wrap .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .rank-wrap tr.atual { background: #fff4c7; }
+    .rank-wrap td.barra { width: 32%; min-width: 120px; }
+    .barra div { height: 16px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--pink); }
+    button.link { background: none; padding: 0; font-weight: 600; color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+    button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    .hidden { display: none !important; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .test-banner { background: #ffc400; color: #1c0a36; font-weight: 700; font-size: 13px; text-align: center; border-radius: 10px; padding: 8px; margin-bottom: 14px; }
+    .msg { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN ADMIN -->
+  <div class="login-box" id="loginView">
+    <h1>Painel FJU</h1>
+    <p>Acesso restrito aos organizadores do Luau FJU Forever.</p>
+    <form id="loginForm">
+      <div class="detail-row">
+        <small>E-mail</small>
+        <input type="email" id="email" required placeholder="admin@fju.org" style="width:100%;" />
+      </div>
+      <div class="detail-row">
+        <small>Senha</small>
+        <input type="password" id="password" required placeholder="••••••••" style="width:100%;" />
+      </div>
+      <button type="submit" class="yellow" style="width:100%; margin-top:8px;">Entrar no painel</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="container hidden" id="dashboardView">
+    <div class="test-banner hidden" id="testBanner">MODO TESTE: pessoas fictícias, nada é salvo</div>
+    <header>
+      <div class="brand">
+        <div class="brand-badge">LUAU FJU</div>
+        <div>
+          <h1>Respostas & Sorteio</h1>
+          <small>Uma inscrição por CPF • Acesso só para administradores</small>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="ghost" id="btnToggleCpf">Revelar CPFs</button>
+        <button class="green" id="btnExportCsv">Exportar CSV</button>
+        <button class="ghost" id="btnLogout">Sair</button>
+      </div>
+    </header>
+
+    <section class="card scope">
+      <label for="filterEstado">Ver painel de</label>
+      <select id="filterEstado"><option value="">Brasil inteiro</option></select>
+      <div class="msg" id="scopeInfo"></div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi"><small>Estimativa de Presentes</small><strong id="kpiPresentes">0</strong><em>Quem se inscreveu</em></div>
+      <div class="kpi"><small>Estimativa de Convidados</small><strong id="kpiConvidados">0</strong><em>“Mais de 5” conta como 6</em></div>
+      <div class="kpi destaque"><small>Estimativa Total</small><strong id="kpiTotal">0</strong><em>Presentes + convidados</em></div>
+      <div class="kpi"><small id="kpiEstadosLabel">Estados Ativos</small><strong id="kpiEstados">0</strong><em id="kpiEstadosNota"></em></div>
+      <div class="kpi"><small>Sorteios Registrados</small><strong id="kpiSorteios">0</strong></div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin:0 0 4px; color:var(--accent);">Ranking dos Estados</h3>
+      <div class="msg" style="margin:0 0 12px;">Ordenado por presentes (formulários preenchidos). Clique no estado para abrir o painel dele.</div>
+      <div class="rank-wrap">
+        <table>
+          <thead><tr><th>Posição</th><th>Estado</th><th class="num">Presentes</th><th aria-hidden="true"></th><th class="num">Convidados</th><th class="num">Total</th><th class="num">% dos presentes</th></tr></thead>
+          <tbody id="rankBody"></tbody>
+        </table>
+      </div>
+      <div class="msg" id="rankVazios"></div>
+    </section>
+
+    <div class="grid">
+      <!-- ESQUERDA: TABELA DE RESPOSTAS -->
+      <section class="card">
+        <div class="toolbar">
+          <select id="filterConvidados">
+            <option value="">Todos os convidados</option>
+            <option value="Só eu">Só eu</option>
+            <option value="1 Convidado">1 Convidado</option>
+            <option value="2 Convidados">2 Convidados</option>
+            <option value="3 Convidados">3 Convidados</option>
+            <option value="4 Convidados">4 Convidados</option>
+            <option value="5 Convidados">5 Convidados</option>
+            <option value="Mais de 5 convidados">Mais de 5 convidados</option>
+          </select>
+          <input type="search" id="searchInput" placeholder="Buscar por nome, CPF ou WhatsApp..." style="flex:1; min-width:200px;" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Estado</th>
+                <th>Convidados</th>
+                <th>Nome Completo</th>
+                <th>WhatsApp</th>
+                <th>Nascimento</th>
+                <th>CPF</th>
+                <th>Data/Hora</th>
+              </tr>
+            </thead>
+            <tbody id="responsesBody">
+              <tr><td colspan="8">Carregando respostas...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="msg" id="tableInfo"></div>
+        <button class="ghost hidden" id="btnMore" style="margin-top:10px;">Mostrar mais</button>
+      </section>
+
+      <!-- DIREITA: DETALHE + SORTEIO -->
+      <div>
+        <section class="card">
+          <h3 style="margin:0 0 12px; color:var(--accent);">Detalhe da Resposta</h3>
+          <div id="detailCard" class="msg">Clique em uma linha da tabela para ver a ficha completa.</div>
+        </section>
+
+        <section class="card">
+          <h3 style="margin:0 0 12px; color:var(--accent);">Módulo de Sorteio</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="raffleEstado" style="flex:1;"><option value="">Brasil inteiro</option></select>
+            <button class="yellow" id="btnDraw">Sortear</button>
+          </div>
+          <div id="winnerCard" class="winner-box hidden"></div>
+          <button id="btnSaveWinner" class="hidden" style="width:100%; margin-top:10px;">Registrar Ganhador</button>
+          <div class="msg" id="raffleMsg"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const CFG = window.LUAU_CONFIG || {};
+    const CONFIGURADO = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+    const LOCALHOST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+    const MODO_TESTE = !CONFIGURADO && LOCALHOST;
+    const POR_PAGINA = 200;
+    const CONVIDADOS = {
+      "Só eu": 0, "1 Convidado": 1, "2 Convidados": 2, "3 Convidados": 3,
+      "4 Convidados": 4, "5 Convidados": 5, "Mais de 5 convidados": 6
+    };
+
+    const ESTADOS = ["Acre", "Alagoas", "Amapá", "Amazonas", "Bahia", "Ceará", "Distrito Federal", "Espírito Santo", "Goiás",
+      "Maranhão", "Mato Grosso", "Mato Grosso do Sul", "Minas Gerais", "Pará", "Paraíba", "Paraná", "Pernambuco", "Piauí",
+      "Rio de Janeiro", "Rio Grande do Norte", "Rio Grande do Sul", "Rondônia", "Roraima", "Santa Catarina", "São Paulo", "Sergipe", "Tocantins"];
+
+    let api = null;
+    let allRows = [];
+    let ganhadores = new Set();
+    let revealCpf = false;
+    let currentWinner = null;
+    let selectedId = null;
+    let limite = POR_PAGINA;
+
+    // Todo dado digitado pelo público passa por aqui antes de virar HTML
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const digitos = (v) => String(v ?? "").replace(/\D/g, "");
+    const fmtData = (iso) => iso ? iso.split("-").reverse().join("/") : "—";
+    const fmtFone = (v) => digitos(v).replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
+    function fmtCpf(cpf) {
+      const d = digitos(cpf);
+      if (d.length !== 11) return "***.***.***-**";
+      return revealCpf ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : `${d.slice(0, 3)}.***.***-${d.slice(9)}`;
+    }
+
+    // ---------- Acesso aos dados ----------
+    async function criarApi() {
+      if (MODO_TESTE) return apiTeste();
+      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      const sb = createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+      const ok = ({ data, error }) => { if (error) throw error; return data; };
+      // O Supabase entrega no máximo 1.000 linhas por vez: busca até acabar
+      async function tudo(tabela, colunas) {
+        const linhas = [];
+        for (let ultimo = null; ;) {
+          let q = sb.from(tabela).select(colunas).order("id", { ascending: false }).limit(1000);
+          if (ultimo !== null) q = q.lt("id", ultimo);
+          const lote = ok(await q);
+          if (!lote.length) return linhas;
+          linhas.push(...lote);
+          ultimo = lote[lote.length - 1].id;
+        }
+      }
+      return {
+        sessao: async () => ok(await sb.auth.getSession()).session,
+        entrar: async (email, password) => ok(await sb.auth.signInWithPassword({ email, password })),
+        sair: () => sb.auth.signOut(),
+        souAdmin: async () => ok(await sb.rpc("sou_admin_luau")),
+        inscricoes: () => tudo("inscricoes_luau_fju", "*"),
+        sorteios: () => tudo("sorteios_luau_fju", "id,inscricao_id"),
+        sortear: async (estado) => ok(await sb.rpc("sortear_luau", { p_estado: estado || null }))[0] || null,
+        registrar: async (id, filtro) => ok(await sb.from("sorteios_luau_fju").insert({ inscricao_id: id, filtro }))
+      };
+    }
+
+    function apiTeste() {
+      const qtd = { "São Paulo": 14, "Rio de Janeiro": 9, "Bahia": 6, "Minas Gerais": 6, "Acre": 3, "Ceará": 2 };
+      const opcoes = Object.keys(CONVIDADOS);
+      const linhas = Object.entries(qtd).flatMap(([uf, q]) => Array(q).fill(uf)).map((estado, i) => ({
+        id: i + 1, estado, local: "Local de teste", dia: "10/01/2027", horario: "15h",
+        convidados: opcoes[i % 7], nome_completo: `Pessoa Fictícia ${i + 1}`, whatsapp: `119000000${String(i).padStart(2, "0")}`,
+        data_nascimento: `200${i % 9}-01-15`, cpf: `000000000${String(i).padStart(2, "0")}`, aceite_lgpd: true,
+        autorizacao_responsavel: false, criado_em: new Date().toISOString()
+      })).reverse();
+      const sorteios = [];
+      return {
+        sessao: async () => true, entrar: async () => {}, sair: async () => {}, souAdmin: async () => true,
+        inscricoes: async () => linhas, sorteios: async () => sorteios,
+        sortear: async (uf) => {
+          const pool = linhas.filter((r) => (!uf || r.estado === uf) && !sorteios.some((s) => s.inscricao_id === r.id));
+          return pool[Math.floor(Math.random() * pool.length)] || null;
+        },
+        registrar: async (id) => { sorteios.push({ id: sorteios.length + 1, inscricao_id: id }); }
+      };
+    }
+
+    // ---------- Login ----------
+    function mostrarPainel(sim) {
+      $("loginView").classList.toggle("hidden", sim);
+      $("dashboardView").classList.toggle("hidden", !sim);
+    }
+
+    async function checkSession() {
+      if (!(await api.sessao())) return;
+      if (!(await api.souAdmin())) {
+        await api.sair();
+        $("loginMsg").textContent = "Este usuário não tem acesso ao painel.";
+        return;
+      }
+      mostrarPainel(true);
+      await loadData();
+    }
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginMsg").textContent = "Entrando...";
+      try {
+        if (!api) throw new Error("painel ainda não configurado (config.js).");
+        await api.entrar($("email").value.trim(), $("password").value);
+        $("password").value = "";
+        $("loginMsg").textContent = "";
+        await checkSession();
+      } catch (err) {
+        $("loginMsg").textContent = "Falha no login: " + err.message;
+      }
+    });
+
+    $("btnLogout").addEventListener("click", async () => {
+      await api.sair();
+      location.reload(); // tira os dados pessoais da tela e da memória
+    });
+
+    // ---------- Dados ----------
+    async function loadData() {
+      try {
+        const [linhas, sorteios] = await Promise.all([api.inscricoes(), api.sorteios()]);
+        allRows = linhas;
+        ganhadores = new Set(sorteios.map((s) => s.inscricao_id));
+      } catch (err) {
+        $("responsesBody").innerHTML = `<tr><td colspan="8">Erro ao carregar: ${esc(err.message)}</td></tr>`;
+        return;
+      }
+      populateStateFilters();
+      updateKpis();
+      renderTable();
+    }
+
+    function populateStateFilters() {
+      const estados = [...new Set(allRows.map((r) => r.estado).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      const opts = estados.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      for (const [id, todos] of [["filterEstado", "Brasil inteiro"], ["raffleEstado", "Brasil inteiro"]]) {
+        const atual = $(id).value;
+        $(id).innerHTML = `<option value="">${todos}</option>${opts}`;
+        if (estados.includes(atual)) $(id).value = atual;
+      }
+    }
+
+    const n = (v) => v.toLocaleString("pt-BR");
+    const somaConvidados = (rows) => rows.reduce((t, r) => t + (CONVIDADOS[r.convidados] ?? 0), 0);
+
+    function calcularRanking() {
+      const porEstado = new Map();
+      for (const r of allRows) {
+        if (!porEstado.has(r.estado)) porEstado.set(r.estado, []);
+        porEstado.get(r.estado).push(r);
+      }
+      const lista = [...porEstado].map(([estado, rows]) => ({ estado, presentes: rows.length, convidados: somaConvidados(rows) }))
+        .sort((x, y) => y.presentes - x.presentes || x.estado.localeCompare(y.estado, "pt-BR"));
+      // Empate em presentes = mesma posição
+      lista.forEach((e, i) => { e.posicao = i && lista[i - 1].presentes === e.presentes ? lista[i - 1].posicao : i + 1; });
+      return lista;
+    }
+
+    function updateKpis() {
+      const uf = $("filterEstado").value;
+      const rows = uf ? allRows.filter((r) => r.estado === uf) : allRows;
+      const ranking = calcularRanking();
+      const convidados = somaConvidados(rows);
+      $("kpiPresentes").textContent = n(rows.length);
+      $("kpiConvidados").textContent = n(convidados);
+      $("kpiTotal").textContent = n(rows.length + convidados);
+      $("kpiSorteios").textContent = n(rows.filter((r) => ganhadores.has(r.id)).length);
+      $("kpiEstadosLabel").textContent = uf ? "Posição no Ranking" : "Estados Ativos";
+      $("kpiEstados").textContent = uf ? `${ranking.find((e) => e.estado === uf).posicao}º` : ranking.length;
+      $("kpiEstadosNota").textContent = uf ? `Entre ${ranking.length} com inscritos` : "Com pelo menos 1 inscrito";
+
+      const ev = uf && rows[0];
+      $("scopeInfo").textContent = !ev ? "Somando todos os estados."
+        : [ev.local, ev.dia && ev.dia !== "A confirmar" ? `${ev.dia} às ${ev.horario}` : "Data a confirmar"].filter(Boolean).join(" • ");
+      renderRanking(ranking, uf);
+    }
+
+    function renderRanking(ranking, uf) {
+      const maior = ranking[0]?.presentes || 1;
+      $("rankBody").innerHTML = ranking.map((e) => `
+        <tr${e.estado === uf ? ' class="atual"' : ""}>
+          <td>${e.posicao}º</td>
+          <td><button type="button" class="link" data-uf="${esc(e.estado)}">${esc(e.estado)}</button></td>
+          <td class="num"><strong>${n(e.presentes)}</strong></td>
+          <td class="barra" aria-hidden="true"><div style="width:${(e.presentes / maior) * 100}%"></div></td>
+          <td class="num">${n(e.convidados)}</td>
+          <td class="num">${n(e.presentes + e.convidados)}</td>
+          <td class="num">${((e.presentes / allRows.length) * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
+        </tr>`).join("") || `<tr><td colspan="7">Nenhuma inscrição ainda.</td></tr>`;
+      const vazios = ESTADOS.filter((s) => !ranking.some((e) => e.estado === s));
+      $("rankVazios").textContent = vazios.length ? `Ainda sem inscrições (${vazios.length}): ${vazios.join(", ")}.` : "";
+    }
+
+    function mudarEstado() {
+      const uf = $("filterEstado").value;
+      $("raffleEstado").value = uf; // o sorteio acompanha, mas pode ser trocado
+      limparSorteio();
+      selectedId = null;
+      $("detailCard").textContent = "Clique em uma linha da tabela para ver a ficha completa.";
+      updateKpis();
+      refiltrar();
+    }
+
+    function limparSorteio() {
+      currentWinner = null;
+      $("winnerCard").classList.add("hidden");
+      $("btnSaveWinner").classList.add("hidden");
+      $("raffleMsg").textContent = "";
+    }
+
+    function getFilteredRows() {
+      const st = $("filterEstado").value, cv = $("filterConvidados").value;
+      const q = $("searchInput").value.trim().toLowerCase();
+      const qd = /[a-zà-ú]/i.test(q) ? "" : digitos(q);
+      return allRows.filter((r) => {
+        if (st && r.estado !== st) return false;
+        if (cv && r.convidados !== cv) return false;
+        if (!q) return true;
+        return `${r.nome_completo} ${r.estado}`.toLowerCase().includes(q)
+          || (qd && (digitos(r.cpf).includes(qd) || digitos(r.whatsapp).includes(qd)));
+      });
+    }
+
+    function renderTable() {
+      const rows = getFilteredRows();
+      const visiveis = rows.slice(0, limite);
+      $("tableInfo").textContent = rows.length ? `Mostrando ${visiveis.length} de ${rows.length}` : "";
+      $("btnMore").classList.toggle("hidden", visiveis.length === rows.length);
+      $("responsesBody").innerHTML = visiveis.map((r) => `
+        <tr class="selectable" data-id="${esc(r.id)}">
+          <td>#${esc(r.id)}</td>
+          <td>${esc(r.estado)}</td>
+          <td><span class="pill">${esc(r.convidados)}</span></td>
+          <td>${esc(r.nome_completo)}${ganhadores.has(r.id) ? ' <span class="pill ganhou">Ganhador</span>' : ""}</td>
+          <td>${esc(fmtFone(r.whatsapp))}</td>
+          <td>${esc(fmtData(r.data_nascimento))}</td>
+          <td>${esc(fmtCpf(r.cpf))}</td>
+          <td>${r.criado_em ? esc(new Date(r.criado_em).toLocaleString("pt-BR")) : "—"}</td>
+        </tr>`).join("") || `<tr><td colspan="8">Nenhuma inscrição encontrada.</td></tr>`;
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const row = allRows.find((x) => x.id === selectedId);
+      if (!row) return;
+      const campos = [
+        ["Número do Sorteio", `#${row.id}`],
+        ["Nome Completo", row.nome_completo],
+        ["Estado / Local", `${row.estado} — ${row.local || "A confirmar"}`],
+        ["Convidados", row.convidados],
+        ["WhatsApp", fmtFone(row.whatsapp)],
+        ["Nascimento", fmtData(row.data_nascimento)],
+        ["CPF", fmtCpf(row.cpf)],
+        ["Aceite LGPD", row.aceite_lgpd ? "Sim" : "Não"],
+        ...(row.autorizacao_responsavel ? [["Autorização do responsável", "Declarada"]] : [])
+      ];
+      $("detailCard").innerHTML = campos.map(([t, v]) => `<div class="detail-row"><small>${t}</small><strong>${esc(v)}</strong></div>`).join("");
+    }
+
+    $("responsesBody").addEventListener("click", (e) => {
+      const tr = e.target.closest("tr.selectable");
+      if (!tr) return;
+      selectedId = Number(tr.dataset.id);
+      renderDetail();
+    });
+
+    const refiltrar = () => { limite = POR_PAGINA; renderTable(); };
+    $("filterEstado").addEventListener("change", mudarEstado);
+    $("rankBody").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-uf]");
+      if (!b) return;
+      $("filterEstado").value = b.dataset.uf;
+      mudarEstado();
+      $("filterEstado").focus();
+      window.scrollTo({ top: 0 });
+    });
+    $("filterConvidados").addEventListener("change", refiltrar);
+    $("searchInput").addEventListener("input", refiltrar);
+    $("btnMore").addEventListener("click", () => { limite += POR_PAGINA; renderTable(); });
+
+    $("btnToggleCpf").addEventListener("click", (e) => {
+      revealCpf = !revealCpf;
+      e.target.textContent = revealCpf ? "Ocultar CPFs" : "Revelar CPFs";
+      renderTable();
+    });
+
+    // CSV: CPF sai mascarado, a menos que "Revelar CPFs" esteja ligado
+    $("btnExportCsv").addEventListener("click", () => {
+      const headers = ["id", "estado", "local", "dia", "horario", "convidados", "nome_completo", "whatsapp", "data_nascimento", "cpf", "aceite_lgpd", "autorizacao_responsavel", "criado_em"];
+      const celula = (r, h) => {
+        let v = h === "cpf" ? fmtCpf(r.cpf) : h === "whatsapp" ? fmtFone(r.whatsapp) : typeof r[h] === "boolean" ? (r[h] ? "Sim" : "Não") : String(r[h] ?? "");
+        if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // impede fórmula escondida no Excel
+        return `"${v.replace(/"/g, '""')}"`;
+      };
+      const csv = [headers.join(";"), ...getFilteredRows().map((r) => headers.map((h) => celula(r, h)).join(";"))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "inscricoes-luau-fju.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    // ---------- Sorteio ----------
+    let filtroSorteado = "";
+    $("btnDraw").addEventListener("click", async () => {
+      const uf = $("raffleEstado").value;
+      limparSorteio();
+      $("btnDraw").disabled = true;
+      try {
+        currentWinner = await api.sortear(uf);
+        filtroSorteado = uf || "Brasil inteiro";
+        if (!currentWinner) {
+          $("raffleMsg").textContent = "Não há inscritos que ainda não ganharam nesse filtro.";
+          return;
+        }
+        $("winnerCard").innerHTML = `
+          <div style="font-weight:800; color:var(--accent);">GANHADOR SORTEADO</div>
+          <div style="font-size:20px; font-weight:800; margin:6px 0;">#${esc(currentWinner.id)} — ${esc(currentWinner.nome_completo)}</div>
+          <div style="font-size:13px;">Estado: ${esc(currentWinner.estado)} • Convidados: ${esc(currentWinner.convidados)}</div>
+          <div style="font-size:13px;">WhatsApp: ${esc(fmtFone(currentWinner.whatsapp))}</div>`;
+        $("winnerCard").classList.remove("hidden");
+        $("btnSaveWinner").classList.remove("hidden");
+      } catch (err) {
+        $("raffleMsg").textContent = "Erro ao sortear: " + err.message;
+      } finally {
+        $("btnDraw").disabled = false;
+      }
+    });
+
+    $("btnSaveWinner").addEventListener("click", async () => {
+      if (!currentWinner) return;
+      $("btnSaveWinner").disabled = true;
+      try {
+        await api.registrar(currentWinner.id, filtroSorteado);
+        $("raffleMsg").textContent = "Ganhador registrado!";
+        $("btnSaveWinner").classList.add("hidden");
+        currentWinner = null;
+        await loadData();
+      } catch (err) {
+        $("raffleMsg").textContent = err.code === "23505" ? "Essa pessoa já foi registrada como ganhadora." : "Erro ao registrar: " + err.message;
+      } finally {
+        $("btnSaveWinner").disabled = false;
+      }
+    });
+
+    // ---------- Início ----------
+    if (CONFIGURADO || MODO_TESTE) {
+      $("testBanner").classList.toggle("hidden", !MODO_TESTE);
+      try {
+        api = await criarApi();
+        await checkSession();
+      } catch (err) {
+        $("loginMsg").textContent = "Erro ao abrir o painel: " + err.message;
+      }
+    } else {
+      $("loginMsg").textContent = "Painel ainda não configurado (config.js).";
+    }
+  </script>
+</body>
+</html>
