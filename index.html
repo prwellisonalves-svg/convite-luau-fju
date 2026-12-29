@@ -10,6 +10,17 @@
   <meta property="og:image" content="https://convite-luau-fju.vercel.app/arte/previa-link.jpg" />
   <meta name="description" content="Bora participar do Luau FJU 2027? Confirme sua presença e concorra a prêmios." />
   <title>Luau FJU 2027 — Bora participar?</title>
+  <script>
+    // Se uma arte falhar (internet ruim), tenta de novo até 4 vezes
+    addEventListener("error", (e) => {
+      const i = e.target;
+      if (i.tagName !== "IMG" || !(i.getAttribute("src") || "").startsWith("arte/")) return;
+      const vez = Number(i.dataset.vez || 0) + 1;
+      if (vez > 4) return;
+      i.dataset.vez = vez;
+      setTimeout(() => { i.src = i.getAttribute("src").split("?")[0] + "?v=" + vez; }, 700 * vez);
+    }, true);
+  </script>
   <link rel="preload" as="image" href="arte/tela-1.webp">
   <link rel="stylesheet" href="arte/fonte.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
