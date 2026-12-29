@@ -175,6 +175,7 @@
     .scope label { font-weight: 700; color: var(--accent); }
     .scope select { min-width: 240px; font-size: 17px; font-weight: 600; }
     .scope .msg { margin: 0; flex: 1 1 260px; }
+    .titulo-acao { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
     .rank-wrap { max-height: 400px; overflow: auto; }
     .rank-wrap th { position: sticky; top: 0; background: var(--panel); }
     .rank-wrap .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -305,7 +306,10 @@
     </section>
 
     <section class="card">
-      <h3 style="margin:0 0 4px; color:var(--accent);">Ranking dos Estados</h3>
+      <div class="titulo-acao">
+        <h3 style="margin:0; color:var(--accent);">Ranking dos Estados</h3>
+        <button type="button" class="green" id="btnRankImg">Baixar imagem</button>
+      </div>
       <div class="msg" style="margin:0 0 12px;">Ordenado por presentes (formulários preenchidos). Clique no estado para abrir o painel dele.</div>
       <div class="rank-wrap">
         <table>
@@ -314,6 +318,7 @@
         </table>
       </div>
       <div class="msg" id="rankVazios"></div>
+      <div class="msg" id="rankImgMsg" role="status"></div>
     </section>
 
     <div class="grid">
@@ -819,6 +824,80 @@
         $("raffleMsg").textContent = err.code === "23505" ? "Essa pessoa já foi registrada como ganhadora." : "Erro ao registrar: " + err.message;
       } finally {
         $("btnSaveWinner").disabled = false;
+      }
+    });
+
+    // ---------- Imagem do ranking ----------
+    async function desenharRanking(ranking) {
+      const logo = new Image();
+      logo.src = "arte/logo.webp";
+      await Promise.all([logo.decode(), ...[600, 700, 800].map((p) => document.fonts.load(`${p} 30px Outfit`, "Ranking ção").catch(() => {}))]);
+
+      const L = 1080, M = 48, TOPO = 440, qtd = ranking.length;
+      const linha = Math.max(62, Math.min(104, 1300 / qtd)); // poucos estados = linhas maiores
+      const c = document.createElement("canvas");
+      c.width = L;
+      c.height = Math.round(TOPO + 84 + linha * qtd + 24 + M);
+      const x = c.getContext("2d");
+      const texto = (t, px, py, peso, tam, cor, lado = "left") => {
+        x.font = `${peso} ${tam}px Outfit, system-ui, sans-serif`;
+        x.fillStyle = cor;
+        x.textAlign = lado;
+        x.textBaseline = "middle";
+        x.fillText(t, px, py);
+      };
+      const caixa = (px, py, w, h, raio, cor) => { x.fillStyle = cor; x.beginPath(); x.roundRect(px, py, w, h, raio); x.fill(); };
+
+      const fundo = x.createLinearGradient(0, 0, L, c.height);
+      fundo.addColorStop(0, "#4a1490");
+      fundo.addColorStop(1, "#c4125f");
+      x.fillStyle = fundo;
+      x.fillRect(0, 0, L, c.height);
+      const lh = 270, lw = lh * logo.naturalWidth / logo.naturalHeight;
+      x.drawImage(logo, (L - lw) / 2, 36, lw, lh);
+      texto("Ranking dos Estados", L / 2, 366, 800, 60, "#fff", "center");
+      caixa(M, TOPO, L - 2 * M, c.height - TOPO - M, 32, "#fff");
+
+      const COL = { pos: 112, nome: 168, barra: 495, presentes: 1000 };
+      const cab = TOPO + 50;
+      texto("Estado", COL.nome, cab, 700, 23, "#56456f");
+      texto("Cadastrados", COL.presentes, cab, 700, 23, "#56456f", "right");
+
+      const maior = ranking[0].presentes;
+      const medalha = { 1: "#ffc400", 2: "#d5d2de", 3: "#eda766" };
+      ranking.forEach((e, i) => {
+        const y = TOPO + 84 + linha * i, meio = y + linha / 2;
+        x.fillStyle = "#e8dff3";
+        x.fillRect(M + 24, y, L - 2 * M - 48, 2);
+        if (medalha[e.posicao]) {
+          x.fillStyle = medalha[e.posicao];
+          x.beginPath();
+          x.arc(COL.pos, meio, 27, 0, Math.PI * 2);
+          x.fill();
+        }
+        texto(`${e.posicao}º`, COL.pos, meio + 1, 800, 27, "#1c0a36", "center");
+        texto(e.estado, COL.nome, meio + 1, 700, 30, "#1c0a36");
+        caixa(COL.barra, meio - 11, Math.max(5, 375 * e.presentes / maior), 22, [0, 6, 6, 0], "#c4125f");
+        texto(n(e.presentes), COL.presentes, meio + 1, 800, 34, "#1c0a36", "right");
+      });
+      return new Promise((ok, falha) => c.toBlob((b) => b ? ok(b) : falha(new Error("imagem vazia")), "image/png"));
+    }
+
+    $("btnRankImg").addEventListener("click", async () => {
+      const ranking = calcularRanking();
+      $("rankImgMsg").textContent = ranking.length ? "" : "Ainda não há inscrições para montar a imagem.";
+      if (!ranking.length) return;
+      $("btnRankImg").disabled = true;
+      try {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(await desenharRanking(ranking));
+        a.download = "ranking-luau-fju.png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      } catch {
+        $("rankImgMsg").textContent = "Não consegui criar a imagem. Recarregue a página e tente de novo.";
+      } finally {
+        $("btnRankImg").disabled = false;
       }
     });
 
