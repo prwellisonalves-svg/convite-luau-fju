@@ -74,9 +74,14 @@ create table public.sorteios_luau_fju (
 
 -- 4. Quem pode entrar no painel (login sozinho não basta)
 create table public.admins_luau_fju (
-  user_id uuid primary key references auth.users (id) on delete cascade
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  email text not null,
+  principal boolean not null default false,        -- só ele adiciona e remove outros
+  senha_provisoria boolean not null default false, -- true até trocar no 1º acesso
+  criado_em timestamptz not null default now()
 );
 
+-- Com senha provisória ainda não lê nada: primeiro precisa trocar
 create function public.sou_admin_luau()
 returns boolean
 language sql
@@ -85,8 +90,25 @@ security definer
 set search_path = ''
 as $$
   select exists (
-    select 1 from public.admins_luau_fju where user_id = (select auth.uid())
+    select 1 from public.admins_luau_fju
+    where user_id = (select auth.uid()) and not senha_provisoria
   );
+$$;
+
+-- O painel pergunta qual é o acesso de quem entrou
+create function public.meu_acesso_luau()
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((
+    select case when senha_provisoria then 'provisoria'
+                when principal then 'principal'
+                else 'admin' end
+    from public.admins_luau_fju where user_id = (select auth.uid())
+  ), 'nenhum');
 $$;
 
 -- 5. Sorteio feito no banco: considera todos e pula quem já ganhou
@@ -137,11 +159,16 @@ create policy "Admin registra ganhador" on public.sorteios_luau_fju
 revoke execute on function public.sou_admin_luau() from public, anon;
 revoke execute on function public.sortear_luau(text, text) from public, anon;
 grant execute on function public.sou_admin_luau() to authenticated;
+revoke execute on function public.meu_acesso_luau() from public, anon;
+grant execute on function public.meu_acesso_luau() to authenticated;
+-- Só a função do servidor (supabase/functions/administradores) mexe nesta lista
+grant select, insert, update, delete on public.admins_luau_fju to service_role;
 grant execute on function public.sortear_luau(text, text) to authenticated;
 grant execute on function public.cpf_valido(text) to anon, authenticated;
 
 commit;
 
--- 7. DEPOIS: crie o usuário em Authentication > Users e libere o acesso dele,
---    trocando o e-mail e rodando só esta linha (sem os traços):
--- insert into public.admins_luau_fju select id from auth.users where email = 'EMAIL-DO-ADMIN';
+-- 7. DEPOIS: crie o administrador principal em Authentication > Users e libere o
+--    acesso dele, trocando o e-mail e rodando só esta linha (sem os traços).
+--    Os outros ele adiciona pelo próprio painel.
+-- insert into public.admins_luau_fju (user_id, email, principal) select id, email, true from auth.users where email = 'EMAIL-DO-ADMIN';

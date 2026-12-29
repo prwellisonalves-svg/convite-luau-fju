@@ -184,6 +184,14 @@
     button.link { background: none; padding: 0; font-weight: 600; color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--muted); }
     button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
+    .campo { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .convite-texto { white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; font-size: 14px; }
+    a.botao { display: inline-block; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 14px; color: #fff; background: var(--green); text-decoration: none; }
+    .pill.espera { background: #ffc400; color: #1c0a36; }
+    #adminsBody td:last-child { text-align: right; }
+    #adminsBody button { padding: 7px 11px; font-size: 13px; }
+    #adminsBody button.confirmar { background: var(--pink); border-color: var(--pink); color: #fff; }
+
     .hidden { display: none !important; }
     button:disabled { opacity: 0.6; cursor: wait; }
     .test-banner { background: #ffc400; color: #1c0a36; font-weight: 700; font-size: 13px; text-align: center; border-radius: 10px; padding: 8px; margin-bottom: 14px; }
@@ -209,6 +217,25 @@
     </form>
   </div>
 
+  <!-- PRIMEIRO ACESSO: troca da senha provisória -->
+  <div class="login-box hidden" id="trocaView">
+    <h1>Crie a sua senha</h1>
+    <p>Este é o seu primeiro acesso. Troque a senha provisória para entrar no painel.</p>
+    <form id="trocaForm">
+      <div class="detail-row">
+        <label class="campo" for="novaSenha">Nova senha</label>
+        <input type="password" id="novaSenha" required minlength="8" maxlength="72" autocomplete="new-password" style="width:100%;" />
+        <div class="msg">Pelo menos 8 caracteres, com letras e números.</div>
+      </div>
+      <div class="detail-row">
+        <label class="campo" for="novaSenha2">Repita a nova senha</label>
+        <input type="password" id="novaSenha2" required maxlength="72" autocomplete="new-password" style="width:100%;" />
+      </div>
+      <button type="submit" class="yellow" id="btnTrocar" style="width:100%; margin-top:8px;">Salvar e entrar</button>
+      <div class="msg" id="trocaMsg" role="status"></div>
+    </form>
+  </div>
+
   <!-- DASHBOARD -->
   <div class="container hidden" id="dashboardView">
     <div class="test-banner hidden" id="testBanner">MODO TESTE: pessoas fictícias, nada é salvo</div>
@@ -218,11 +245,37 @@
         <h1>Painel administrativo</h1>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="ghost hidden" id="btnAdmins" aria-expanded="false" aria-controls="adminsCard">Administradores</button>
         <button class="ghost" id="btnToggleCpf">Revelar CPFs</button>
         <button class="green" id="btnExportCsv">Exportar CSV</button>
         <button class="ghost" id="btnLogout">Sair</button>
       </div>
     </header>
+
+    <section class="card hidden" id="adminsCard">
+      <h3 style="margin:0 0 6px; color:var(--accent);">Administradores</h3>
+      <div class="msg" style="margin:0 0 12px;">Digite o e-mail da pessoa. O painel gera uma senha provisória, que ela troca no primeiro acesso.</div>
+      <form id="adminForm" class="toolbar">
+        <input type="email" id="adminEmail" required maxlength="254" autocomplete="off" aria-label="E-mail do novo administrador" placeholder="E-mail do novo administrador" style="flex:1; min-width:220px;" />
+        <button type="submit">Adicionar</button>
+      </form>
+      <div class="msg" id="adminMsg" role="status"></div>
+      <div id="conviteCard" class="winner-box hidden" style="margin-bottom:14px;">
+        <strong style="color:var(--accent);">Convite pronto para enviar</strong>
+        <div class="convite-texto" id="conviteTexto"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="botao" id="btnWhats" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+          <button type="button" class="ghost" id="btnCopiar">Copiar mensagem</button>
+        </div>
+        <div class="msg">A senha só aparece agora. Se perder, use “Nova senha” na lista.</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>E-mail</th><th>Situação</th><th></th></tr></thead>
+          <tbody id="adminsBody"></tbody>
+        </table>
+      </div>
+    </section>
 
     <section class="card scope">
       <label for="filterEstado">Ver painel de</label>
@@ -399,7 +452,14 @@
         sessao: async () => ok(await sb.auth.getSession()).session,
         entrar: async (email, password) => ok(await sb.auth.signInWithPassword({ email, password })),
         sair: () => sb.auth.signOut(),
-        souAdmin: async () => ok(await sb.rpc("sou_admin_luau")),
+        acesso: async () => ok(await sb.rpc("meu_acesso_luau")),
+        email: async () => ok(await sb.auth.getSession()).session?.user.email,
+        administradores: async (pedido) => {
+          const { data, error } = await sb.functions.invoke("administradores", { body: pedido });
+          if (!error) return data;
+          const corpo = await error.context?.json?.().catch(() => null);
+          throw new Error(corpo?.erro || "Sem conexão com o servidor. Tente de novo.");
+        },
         inscricoes: () => tudo("inscricoes_luau_fju", "*"),
         sorteios: () => tudo("sorteios_luau_fju", "id,inscricao_id"),
         sortear: async (estado, regiao) => ok(await sb.rpc("sortear_luau", { p_estado: estado || null, p_regiao: regiao || null }))[0] || null,
@@ -417,8 +477,19 @@
         autorizacao_responsavel: false, criado_em: new Date().toISOString()
       })).reverse();
       const sorteios = [];
+      const admins = [
+        { user_id: "t1", email: "principal@exemplo.com", principal: true, senha_provisoria: false },
+        { user_id: "t2", email: "lider@exemplo.com", principal: false, senha_provisoria: false }];
       return {
-        sessao: async () => true, entrar: async () => {}, sair: async () => {}, souAdmin: async () => true,
+        sessao: async () => true, entrar: async () => {}, sair: async () => {}, acesso: async () => "principal", email: async () => "",
+        administradores: async ({ acao, email, user_id }) => {
+          const alvo = admins.find((a) => a.user_id === user_id);
+          if (acao === "listar") return { admins: [...admins] };
+          if (acao === "remover") { admins.splice(admins.indexOf(alvo), 1); return { ok: true }; }
+          if (alvo) alvo.senha_provisoria = true;
+          else admins.push({ user_id: `t${Date.now()}`, email, principal: false, senha_provisoria: true });
+          return { email: alvo?.email || email, senha: "Teste-0000-Teste" };
+        },
         inscricoes: async () => linhas, sorteios: async () => sorteios,
         sortear: async (uf, reg) => {
           const pool = linhas.filter((r) => (!uf || r.estado === uf) && (!reg || r.regiao === reg) && !sorteios.some((s) => s.inscricao_id === r.id));
@@ -429,21 +500,51 @@
     }
 
     // ---------- Login ----------
-    function mostrarPainel(sim) {
-      $("loginView").classList.toggle("hidden", sim);
-      $("dashboardView").classList.toggle("hidden", !sim);
+    function mostrarTela(id) {
+      for (const tela of ["loginView", "trocaView", "dashboardView"]) $(tela).classList.toggle("hidden", tela !== id);
     }
 
     async function checkSession() {
       if (!(await api.sessao())) return;
-      if (!(await api.souAdmin())) {
+      const acesso = await api.acesso();
+      if (acesso === "nenhum") {
         await api.sair();
         $("loginMsg").textContent = "Este usuário não tem acesso ao painel.";
         return;
       }
-      mostrarPainel(true);
+      if (acesso === "provisoria") return mostrarTela("trocaView");
+      $("btnAdmins").classList.toggle("hidden", acesso !== "principal");
+      mostrarTela("dashboardView");
       await loadData();
     }
+
+    $("trocaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const senha = $("novaSenha").value;
+      const aviso = (t) => { $("trocaMsg").textContent = t; };
+      if (!/\p{L}/u.test(senha) || !/\d/.test(senha)) return aviso("Use letras e números na senha.");
+      if (senha !== $("novaSenha2").value) return aviso("As duas senhas não estão iguais.");
+      $("btnTrocar").disabled = true;
+      aviso("Salvando...");
+      try {
+        const email = await api.email();
+        await api.administradores({ acao: "trocar_senha", senha });
+        $("trocaForm").reset();
+        aviso("");
+        // A troca encerra o acesso feito com a senha provisória: entra com a nova
+        $("email").value = email;
+        mostrarTela("loginView");
+        $("loginMsg").textContent = "Senha criada! Entrando...";
+        await api.entrar(email, senha);
+        $("loginMsg").textContent = "";
+        await checkSession();
+      } catch (err) {
+        if ($("trocaView").classList.contains("hidden")) $("loginMsg").textContent = "Senha criada! Entre com ela.";
+        else aviso(err.message);
+      } finally {
+        $("btnTrocar").disabled = false;
+      }
+    });
 
     $("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -455,7 +556,7 @@
         $("loginMsg").textContent = "";
         await checkSession();
       } catch (err) {
-        $("loginMsg").textContent = "Falha no login: " + err.message;
+        $("loginMsg").textContent = err.code === "invalid_credentials" ? "E-mail ou senha incorretos." : "Falha no login: " + err.message;
       }
     });
 
@@ -718,6 +819,94 @@
         $("raffleMsg").textContent = err.code === "23505" ? "Essa pessoa já foi registrada como ganhadora." : "Erro ao registrar: " + err.message;
       } finally {
         $("btnSaveWinner").disabled = false;
+      }
+    });
+
+    // ---------- Administradores (só o principal) ----------
+    async function carregarAdmins() {
+      const { admins } = await api.administradores({ acao: "listar" });
+      $("adminsBody").innerHTML = admins.map((a) => `
+        <tr>
+          <td>${esc(a.email)}</td>
+          <td>${a.principal ? '<span class="pill">Principal</span>' : a.senha_provisoria ? '<span class="pill espera">Aguardando 1º acesso</span>' : '<span class="pill ganhou">Ativo</span>'}</td>
+          <td>${a.principal ? "" : `
+            <button type="button" class="ghost" data-acao="nova_senha" data-id="${esc(a.user_id)}" data-email="${esc(a.email)}">Nova senha</button>
+            <button type="button" class="ghost" data-acao="remover" data-id="${esc(a.user_id)}" data-email="${esc(a.email)}">Remover</button>`}</td>
+        </tr>`).join("");
+    }
+
+    function mostrarConvite({ email, senha }) {
+      const texto = `Olá! Você foi convidado(a) para ser administrador(a) do painel do Luau FJU.
+
+Acesse: ${location.origin}/admin
+E-mail: ${email}
+Senha provisória: ${senha}
+
+No primeiro acesso, você vai criar a sua própria senha. Não compartilhe esta mensagem.`;
+      $("conviteTexto").textContent = texto;
+      $("btnWhats").href = "https://wa.me/?text=" + encodeURIComponent(texto);
+      $("btnCopiar").textContent = "Copiar mensagem";
+      $("conviteCard").classList.remove("hidden");
+    }
+
+    function esconderConvite() {
+      $("conviteCard").classList.add("hidden");
+      $("conviteTexto").textContent = "";
+      $("btnWhats").removeAttribute("href");
+    }
+
+    // Um pedido por vez, com os botões travados enquanto espera
+    async function pedirAdmin(pedido, feito) {
+      const botoes = $("adminsCard").querySelectorAll("button");
+      botoes.forEach((b) => { b.disabled = true; });
+      $("adminMsg").textContent = "Aguarde...";
+      esconderConvite();
+      try {
+        const resposta = await api.administradores(pedido);
+        if (resposta.senha) mostrarConvite(resposta);
+        $("adminMsg").textContent = feito;
+        $("adminForm").reset();
+      } catch (err) {
+        $("adminMsg").textContent = err.message;
+      }
+      await carregarAdmins().catch(() => { $("adminMsg").textContent += " Não consegui atualizar a lista: recarregue a página."; });
+      botoes.forEach((b) => { b.disabled = false; });
+    }
+
+    $("btnAdmins").addEventListener("click", async () => {
+      const aberto = !$("adminsCard").classList.toggle("hidden");
+      $("btnAdmins").setAttribute("aria-expanded", aberto);
+      esconderConvite();
+      $("adminMsg").textContent = "";
+      if (aberto) await carregarAdmins().catch((err) => { $("adminMsg").textContent = err.message; });
+    });
+
+    $("adminForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = $("adminEmail").value.trim().toLowerCase();
+      pedirAdmin({ acao: "adicionar", email }, `${email} foi adicionado(a). Envie o convite abaixo.`);
+    });
+
+    // Primeiro clique pergunta, segundo confirma
+    $("adminsBody").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-acao]");
+      if (!b) return;
+      const { acao, id, email } = b.dataset;
+      if (!b.classList.contains("confirmar")) {
+        b.classList.add("confirmar");
+        b.textContent = acao === "remover" ? "Confirmar remoção?" : "Trocar a senha?";
+        setTimeout(() => { b.classList.remove("confirmar"); b.textContent = acao === "remover" ? "Remover" : "Nova senha"; }, 4000);
+        return;
+      }
+      pedirAdmin({ acao, user_id: id }, acao === "remover" ? `${email} não tem mais acesso.` : `Nova senha de ${email} gerada. A anterior não funciona mais.`);
+    });
+
+    $("btnCopiar").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("conviteTexto").textContent);
+        $("btnCopiar").textContent = "Copiado!";
+      } catch {
+        $("btnCopiar").textContent = "Selecione o texto e copie";
       }
     });
 
