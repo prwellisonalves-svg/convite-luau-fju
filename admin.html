@@ -63,16 +63,9 @@
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-badge {
-      background: var(--accent);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 18px;
-    }
-    .brand h1 { margin: 0; font-size: 18px; color: var(--accent); }
-    .brand small { color: var(--muted); font-size: 12px; }
+    .brand-logo { height: 76px; width: auto; display: block; }
+    .brand h1 { margin: 0; font-size: 24px; font-weight: 800; color: var(--accent); }
+    @media (max-width: 480px) { .brand-logo { height: 60px; } .brand h1 { font-size: 20px; } }
 
     /* KPIs */
     .kpis {
@@ -221,11 +214,8 @@
     <div class="test-banner hidden" id="testBanner">MODO TESTE: pessoas fictícias, nada é salvo</div>
     <header>
       <div class="brand">
-        <div class="brand-badge">LUAU FJU</div>
-        <div>
-          <h1>Respostas & Sorteio</h1>
-          <small>Uma inscrição por CPF • Acesso só para administradores</small>
-        </div>
+        <img class="brand-logo" src="arte/logo.webp" width="420" height="252" alt="Luau FJU" />
+        <h1>Painel administrativo</h1>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="ghost" id="btnToggleCpf">Revelar CPFs</button>
