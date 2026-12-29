@@ -237,7 +237,7 @@
     <section class="card scope">
       <label for="filterEstado">Ver painel de</label>
       <select id="filterEstado"><option value="">Brasil inteiro</option></select>
-      <select id="filterRegiao" class="hidden" aria-label="Região de São Paulo"><option value="">Todas as regiões</option></select>
+      <select id="filterRegiao" class="hidden" aria-label="Bloco de São Paulo"><option value="">Todos os blocos</option></select>
       <div class="msg" id="scopeInfo"></div>
     </section>
 
@@ -250,11 +250,11 @@
     </section>
 
     <section class="card hidden" id="regioesCard">
-      <h3 style="margin:0 0 4px; color:var(--accent);">São Paulo por Região</h3>
-      <div class="msg" style="margin:0 0 12px;">Ordenado por presentes. Clique na região para abrir o painel dela.</div>
+      <h3 style="margin:0 0 4px; color:var(--accent);">São Paulo por Bloco</h3>
+      <div class="msg" style="margin:0 0 12px;">Ordenado por presentes. Clique no bloco para abrir o painel dele.</div>
       <div class="rank-wrap">
         <table>
-          <thead><tr><th>Posição</th><th>Região</th><th class="num">Presentes</th><th aria-hidden="true"></th><th class="num">Convidados</th><th class="num">Total</th><th class="num">% de São Paulo</th></tr></thead>
+          <thead><tr><th>Posição</th><th>Bloco</th><th class="num">Presentes</th><th aria-hidden="true"></th><th class="num">Convidados</th><th class="num">Total</th><th class="num">% de São Paulo</th></tr></thead>
           <tbody id="regioesBody"></tbody>
         </table>
       </div>
@@ -296,7 +296,7 @@
               <tr>
                 <th>ID</th>
                 <th>Estado</th>
-                <th>Região</th>
+                <th>Bloco</th>
                 <th>Convidados</th>
                 <th>Nome Completo</th>
                 <th>WhatsApp</th>
@@ -423,7 +423,7 @@
       const linhas = Object.entries(qtd).flatMap(([uf, q]) => Array(q).fill(uf)).map((estado, i) => ({
         id: i + 1, estado, regiao: estado === "São Paulo" ? ["Zona Leste", "Santos", "Zona Sul", "Franca"][i % 4] : null, local: "Local de teste", dia: "10/01/2027", horario: "15h",
         convidados: opcoes[i % 7], nome_completo: `Pessoa Fictícia ${i + 1}`, whatsapp: `119000000${String(i).padStart(2, "0")}`,
-        data_nascimento: `200${i % 9}-01-15`, cpf: `000000000${String(i).padStart(2, "0")}`, aceite_lgpd: true,
+        data_nascimento: `200${i % 9}-01-15`, cpf: `000000000${String(i).padStart(2, "0")}`, 
         autorizacao_responsavel: false, criado_em: new Date().toISOString()
       })).reverse();
       const sorteios = [];
@@ -511,7 +511,7 @@
     function calcularRanking(linhas = allRows, campo = "estado") {
       const porEstado = new Map();
       for (const r of linhas) {
-        const chave = r[campo] || "Sem região";
+        const chave = r[campo] || "Sem bloco";
         if (!porEstado.has(chave)) porEstado.set(chave, []);
         porEstado.get(chave).push(r);
       }
@@ -535,12 +535,12 @@
       $("kpiEstadosLabel").textContent = uf ? "Posição no Ranking" : "Estados Ativos";
       const daRegiao = reg && calcularRanking(allRows.filter((r) => r.estado === uf), "regiao");
       $("kpiEstados").textContent = daRegiao ? `${daRegiao.find((e) => e.estado === reg)?.posicao ?? "—"}${daRegiao.some((e) => e.estado === reg) ? "º" : ""}` : uf ? `${ranking.find((e) => e.estado === uf)?.posicao ?? "—"}º` : ranking.length;
-      $("kpiEstadosNota").textContent = daRegiao ? `Entre ${daRegiao.length} regiões de SP com inscritos` : uf ? `Entre ${ranking.length} com inscritos` : "Com pelo menos 1 inscrito";
+      $("kpiEstadosNota").textContent = daRegiao ? `Entre ${daRegiao.length} blocos de SP com inscritos` : uf ? `Entre ${ranking.length} com inscritos` : "Com pelo menos 1 inscrito";
 
       const ev = uf && rows[0];
       $("scopeInfo").textContent = !uf ? "Somando todos os estados."
-        : !ev ? "Ainda sem inscrições nessa região."
-        : uf === "São Paulo" && !reg ? "Somando todas as regiões."
+        : !ev ? "Ainda sem inscrições nesse bloco."
+        : uf === "São Paulo" && !reg ? "Somando todos os blocos."
         : [ev.local, ev.dia && ev.dia !== "A confirmar" ? `${ev.dia} às ${ev.horario}` : "Data a confirmar"].filter(Boolean).join(" • ");
       renderRanking(ranking, uf, "rankBody", "rankVazios", ESTADOS, allRows.length);
       const sp = uf === "São Paulo";
@@ -632,7 +632,6 @@
         ["WhatsApp", fmtFone(row.whatsapp)],
         ["Nascimento", fmtData(row.data_nascimento)],
         ["CPF", fmtCpf(row.cpf)],
-        ["Aceite LGPD", row.aceite_lgpd ? "Sim" : "Não"],
         ...(row.autorizacao_responsavel ? [["Autorização do responsável", "Declarada"]] : [])
       ];
       $("detailCard").innerHTML = campos.map(([t, v]) => `<div class="detail-row"><small>${t}</small><strong>${esc(v)}</strong></div>`).join("");
@@ -675,13 +674,13 @@
 
     // CSV: CPF sai mascarado, a menos que "Revelar CPFs" esteja ligado
     $("btnExportCsv").addEventListener("click", () => {
-      const headers = ["id", "estado", "regiao", "local", "dia", "horario", "convidados", "nome_completo", "whatsapp", "data_nascimento", "cpf", "aceite_lgpd", "autorizacao_responsavel", "criado_em"];
+      const headers = ["id", "estado", "regiao", "local", "dia", "horario", "convidados", "nome_completo", "whatsapp", "data_nascimento", "cpf", "autorizacao_responsavel", "criado_em"];
       const celula = (r, h) => {
         let v = h === "cpf" ? fmtCpf(r.cpf) : h === "whatsapp" ? fmtFone(r.whatsapp) : typeof r[h] === "boolean" ? (r[h] ? "Sim" : "Não") : String(r[h] ?? "");
         if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // impede fórmula escondida no Excel
         return `"${v.replace(/"/g, '""')}"`;
       };
-      const csv = [headers.join(";"), ...getFilteredRows().map((r) => headers.map((h) => celula(r, h)).join(";"))].join("\n");
+      const csv = [headers.map((h) => h === "regiao" ? "bloco" : h).join(";"), ...getFilteredRows().map((r) => headers.map((h) => celula(r, h)).join(";"))].join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
       a.download = "inscricoes-luau-fju.csv";

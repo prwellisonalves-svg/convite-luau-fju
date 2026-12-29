@@ -51,8 +51,7 @@ create table public.inscricoes_luau_fju (
   cpf text not null
     constraint cpf_invalido check (public.cpf_valido(cpf))
     constraint cpf_unico unique,
-  aceite_lgpd boolean not null
-    constraint aceite_obrigatorio check (aceite_lgpd),
+  aceite_lgpd boolean, -- não é mais perguntado: fica vazio
   aceite_versao text not null check (char_length(aceite_versao) <= 20),
   autorizacao_responsavel boolean not null default false,
   criado_em timestamptz not null default now(),

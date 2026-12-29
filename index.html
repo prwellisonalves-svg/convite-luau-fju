@@ -76,8 +76,10 @@
     .opcoes .btn:last-child { grid-column: span 2; background: var(--rosa); color: #fff; }
 
     /* Tela 3 */
-    #screen3 { padding: calc(var(--u) * 712) calc(var(--u) * 56) calc(var(--u) * 60); }
-    #irForm { left: calc(var(--u) * 200); top: calc(var(--u) * 530); width: calc(var(--u) * 690); height: calc(var(--u) * 125); border-radius: 12px; }
+    #screen3.active { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 40); padding: calc(var(--u) * 150) calc(var(--u) * 56); }
+    #irForm { position: relative; z-index: 2; display: block; width: calc(var(--u) * 924); margin: 0 auto; padding: 0; background: none; border-radius: calc(var(--u) * 80); flex: none; }
+    #irForm:active { filter: brightness(1.1); }
+    #irForm img { display: block; width: 100%; height: auto; }
     form { position: relative; z-index: 2; background: rgba(255, 255, 255, 0.96); border-radius: 22px; padding: 14px 14px 18px; box-shadow: calc(var(--u) * 14) calc(var(--u) * 16) 0 #56008a; }
     .dois { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 0 8px; align-items: start; }
     @media (max-width: 339px) { .dois { grid-template-columns: 1fr; } }
@@ -119,8 +121,8 @@
       <h1 class="sr">Luau FJU 2027</h1>
       <label class="sr" for="estadoSelect">De qual estado você vai participar?</label>
       <select class="sobre" id="estadoSelect"><option value="">Qual é o seu estado?</option></select>
-      <label class="sr" for="regiaoSelect">De qual região de São Paulo?</label>
-      <select class="sobre" id="regiaoSelect" hidden><option value="">Qual região?</option></select>
+      <label class="sr" for="regiaoSelect">Qual é o seu bloco em São Paulo?</label>
+      <select class="sobre" id="regiaoSelect" hidden><option value="">Qual bloco?</option></select>
       <button class="sobre area" id="btnStart" type="button" aria-label="Bora participar? Clique aqui" style="left:calc(var(--u)*168);top:calc(var(--u)*1620);width:calc(var(--u)*744);height:calc(var(--u)*136)"></button>
       <div class="sobre balao" id="estadoErro" role="alert" style="top:calc(var(--u)*1775)"></div>
     </section>
@@ -151,10 +153,10 @@
 
     <!-- TELA 3 -->
     <section class="screen" id="screen3">
-      <img class="arte" src="arte/tela-3.webp" alt="" />
+      <img class="arte" src="arte/tela-3b.webp" alt="" />
       <h2 class="sr" tabindex="-1">E para finalizar, a gente vai sortear uns prêmios muito legais no evento. Preencha para concorrer.</h2>
       <button class="sobre voltar" type="button" data-ir="2" aria-label="Voltar">←</button>
-      <button class="sobre area" id="irForm" type="button" aria-label="Clica aqui para concorrer"></button>
+      <button id="irForm" type="button"><img src="arte/cartao-3.webp" width="924" height="389" alt="E para finalizar, a gente vai sortear uns prêmios muito legais no evento, então clica aqui para concorrer." /></button>
       <form id="raffleForm" novalidate>
         <div class="campo">
           <label for="nome">Nome completo</label>
@@ -178,29 +180,24 @@
             <div class="field-error" id="cpfErro"></div>
           </div>
         </div>
-        <label class="check" for="aceite">
-          <input id="aceite" type="checkbox" aria-describedby="aceiteErro" />
-          <span>Li o aviso de privacidade e autorizo o uso dos meus dados para confirmar presença e participar do sorteio.</span>
-        </label>
-        <div class="field-error" id="aceiteErro"></div>
         <div id="responsavelBox" hidden>
           <label class="check" for="responsavel">
             <input id="responsavel" type="checkbox" aria-describedby="responsavelErro" />
-            <span>Tenho menos de 18 anos, e meu pai, minha mãe ou responsável leu o aviso e autorizou a minha inscrição.</span>
+            <span>Tenho menos de 18 anos, e meu pai, minha mãe ou responsável autorizou a minha inscrição.</span>
           </label>
           <div class="field-error" id="responsavelErro"></div>
         </div>
+        <div class="field-error" id="envioErro" role="alert"></div>
+        <button class="btn rosa" type="submit" id="btnEnviar">Confirmar presença</button>
         <details>
-          <summary>Aviso de privacidade (LGPD)</summary>
+          <summary>Como usamos seus dados</summary>
           <p><strong>Quem usa:</strong> a organização do Luau FJU (Força Jovem Universal).</p>
           <p><strong>Quais dados:</strong> estado, número de convidados, nome, WhatsApp, data de nascimento e CPF.</p>
           <p><strong>Para quê:</strong> confirmar presença, estimar o público, garantir uma inscrição por pessoa, fazer o sorteio e avisar quem ganhar. Os dados não são vendidos nem usados para outra finalidade.</p>
           <p><strong>Quem vê:</strong> só os organizadores com acesso ao painel. O convite usa um serviço de banco de dados contratado para guardar as informações.</p>
           <p><strong>Sua foto:</strong> a moldura é montada no seu aparelho. A foto não é enviada para nós.</p>
-          <p><strong>Seus direitos:</strong> você pode consultar, corrigir ou apagar seus dados e retirar esta autorização quando quiser. Contato: <strong id="contatoPrivacidade"></strong></p>
+          <p><strong>Seus direitos:</strong> você pode consultar, corrigir ou apagar seus dados quando quiser. Contato: <strong id="contatoPrivacidade"></strong></p>
         </details>
-        <div class="field-error" id="envioErro" role="alert"></div>
-        <button class="btn rosa" type="submit" id="btnEnviar">Confirmar presença</button>
       </form>
     </section>
 
@@ -246,7 +243,7 @@
     const LOCALHOST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
     // Só no computador: sem banco configurado ou abrindo pelo TESTAR.html
     const MODO_TESTE = LOCALHOST && (!CONFIGURADO || new URLSearchParams(location.search).has("teste"));
-    const ACEITE_VERSAO = "2026-12-29";
+    const AVISO_VERSAO = "2026-12-29";
     const AC = "A confirmar";
 
     // Locais copiados da aba LUAU 27 em 29/12/2026: [estado, local, endereço, dia, horário]
@@ -357,7 +354,6 @@
       whatsapp: () => /^[1-9]\d{9,10}$/.test(soDigitos($("whatsapp").value)) ? "" : "Digite o WhatsApp com DDD.",
       nascimento: () => nascimentoValido($("nascimento").value) ? "" : "Confira a data de nascimento.",
       cpf: () => cpfValido($("cpf").value) ? "" : "CPF inválido. Confira os números.",
-      aceite: () => $("aceite").checked ? "" : "Para se inscrever, é preciso aceitar.",
       responsavel: () => !menorDeIdade($("nascimento").value) || $("responsavel").checked ? "" : "Peça a autorização do seu responsável."
     };
     const validar = (campo) => mostrarErro(campo, REGRAS[campo]());
@@ -388,7 +384,7 @@
     $("btnStart").addEventListener("click", () => {
       const sel = $("estadoSelect");
       if (sel.value === "") { cobrar(sel, "Escolha o seu estado primeiro."); return; }
-      if (pedeRegiao() && !$("regiaoSelect").value) { cobrar($("regiaoSelect"), "Escolha a sua região."); return; }
+      if (pedeRegiao() && !$("regiaoSelect").value) { cobrar($("regiaoSelect"), "Escolha o seu bloco."); return; }
       const regiao = $("regiaoSelect").value || null;
       inscricao = { ...LOCAIS[Number(sel.value)], ...(regiao && REGIOES_SP[regiao]), regiao };
       $("infoEstado").textContent = regiao ? `São Paulo • ${regiao}` : inscricao.estado;
@@ -428,7 +424,7 @@
     // Ao sair do campo só mostra erro; limpar aqui moveria o botão durante o clique
     ["nome", "whatsapp", "nascimento", "cpf"].forEach((c) => $(c).addEventListener("blur", () => { if ($(c).value && REGRAS[c]()) validar(c); }));
     ["nome", "whatsapp", "nascimento"].forEach((c) => $(c).addEventListener("input", () => { if (!REGRAS[c]()) mostrarErro(c, ""); }));
-    ["aceite", "responsavel"].forEach((c) => $(c).addEventListener("change", () => validar(c)));
+    ["responsavel"].forEach((c) => $(c).addEventListener("change", () => validar(c)));
 
     // ---------- Envio ----------
     async function salvar(dados) {
@@ -473,8 +469,7 @@
           whatsapp: soDigitos($("whatsapp").value),
           data_nascimento: $("nascimento").value,
           cpf: soDigitos($("cpf").value),
-          aceite_lgpd: $("aceite").checked,
-          aceite_versao: ACEITE_VERSAO,
+          aceite_versao: AVISO_VERSAO,
           autorizacao_responsavel: $("responsavel").checked
         });
         atualizarFoto();
@@ -628,25 +623,59 @@
       });
     }
 
+    async function imagemDoArquivo(blob) {
+      const url = URL.createObjectURL(blob);
+      try { return await carregarImagem(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 10000); }
+    }
+
+    // iPhone e alguns Samsung salvam em HEIC, que muitos navegadores não abrem.
+    // O conversor é grande (cerca de 3 MB) e só é baixado quando precisa.
+    async function ehHeic(file) {
+      const b = new Uint8Array(await file.slice(4, 32).arrayBuffer());
+      return /^ftyp.*(heic|heix|hevc|hevx|heim|heis|mif1|msf1)/.test(String.fromCharCode(...b));
+    }
+    let conversor = null;
+    function baixarConversor() {
+      conversor ??= new Promise((ok, erro) => {
+        const t = document.createElement("script");
+        t.src = "extra/heic-to.js";
+        t.onload = () => ok(window.HeicTo);
+        t.onerror = () => { conversor = null; erro(new Error("sem conversor")); };
+        document.head.append(t);
+      });
+      return conversor;
+    }
+
+    async function abrirFoto(file) {
+      try { return await imagemDoArquivo(file); } catch { /* tenta de outro jeito */ }
+      if (await ehHeic(file)) {
+        $("fotoMsg").textContent = "Preparando sua foto, só um instante...";
+        const converter = await baixarConversor();
+        return imagemDoArquivo(await converter({ blob: file, type: "image/jpeg", quality: 0.9 }));
+      }
+      // Foto pesada demais para abrir inteira: pede ao navegador uma versão menor
+      return createImageBitmap(file, { resizeWidth: 1600, resizeQuality: "medium" });
+    }
+
     $("photoInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
+      $("fotoMsg").textContent = "Abrindo sua foto...";
       try {
-        const img = await carregarImagem(url);
+        const img = await abrirFoto(file);
         // Reduz fotos muito grandes para o ajuste ficar leve no celular
-        const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+        const larg = img.naturalWidth || img.width, alt = img.naturalHeight || img.height;
+        const k = Math.min(1, 2000 / Math.max(larg, alt));
         const c = document.createElement("canvas");
-        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.width = Math.round(larg * k); c.height = Math.round(alt * k);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         userPhoto = c;
         $("zoom").value = 1;
         centralizarFoto();
         atualizarFoto();
       } catch {
-        $("fotoMsg").textContent = "Não consegui abrir essa foto. Tente outra.";
+        $("fotoMsg").textContent = "Não consegui abrir essa foto. Tire um print dela e escolha o print.";
       } finally {
-        URL.revokeObjectURL(url);
         e.target.value = "";
       }
     });
@@ -712,7 +741,8 @@
 
     // Adianta as próximas artes
     addEventListener("load", () => {
-      [2, 3, 4].forEach((n) => { new Image().src = `arte/tela-${n}.webp`; });
+      [2, "3b", 4].forEach((n) => { new Image().src = `arte/tela-${n}.webp`; });
+      new Image().src = "arte/cartao-3.webp";
       camadas().catch(() => {});
     });
   </script>
