@@ -324,6 +324,12 @@
     <div class="grid">
       <!-- ESQUERDA: TABELA DE RESPOSTAS -->
       <section class="card">
+        <div class="titulo-acao" style="margin-bottom:0;">
+          <h3 style="margin:0; color:var(--accent);">Participantes</h3>
+          <button type="button" id="btnParticipantes" aria-expanded="false" aria-controls="participantes">Ver participantes</button>
+        </div>
+        <div class="msg" id="participantesAviso">Os dados das pessoas ficam escondidos até você clicar em “Ver participantes”.</div>
+        <div id="participantes" class="hidden" style="margin-top:14px;">
         <div class="toolbar">
           <select id="filterConvidados">
             <option value="">Todos os convidados</option>
@@ -335,14 +341,14 @@
             <option value="5 Convidados">5 Convidados</option>
             <option value="Mais de 5 convidados">Mais de 5 convidados</option>
           </select>
-          <input type="search" id="searchInput" placeholder="Buscar por nome, CPF ou WhatsApp..." style="flex:1; min-width:200px;" />
+          <input type="search" id="searchInput" placeholder="Buscar por nome, número, CPF ou WhatsApp..." style="flex:1; min-width:200px;" />
         </div>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>ID</th>
+                <th>Nº</th>
                 <th>Estado</th>
                 <th>Bloco</th>
                 <th>Convidados</th>
@@ -360,11 +366,12 @@
         </div>
         <div class="msg" id="tableInfo"></div>
         <button class="ghost hidden" id="btnMore" style="margin-top:10px;">Mostrar mais</button>
+        </div>
       </section>
 
       <!-- DIREITA: DETALHE + SORTEIO -->
       <div>
-        <section class="card">
+        <section class="card hidden" id="detalheSecao">
           <h3 style="margin:0 0 12px; color:var(--accent);">Detalhe da Resposta</h3>
           <div id="detailCard" class="msg">Clique em uma linha da tabela para ver a ficha completa.</div>
         </section>
@@ -418,6 +425,7 @@
 
     let api = null;
     let allRows = [];
+    const fmtNumero = (r) => String(r.numero_sorteio).padStart(4, "0"); // igual ao bilhete do convite
     let ganhadores = new Set();
     let revealCpf = false;
     let currentWinner = null;
@@ -476,7 +484,7 @@
       const qtd = { "São Paulo": 14, "Rio de Janeiro": 9, "Bahia": 6, "Minas Gerais": 6, "Acre": 3, "Ceará": 2 };
       const opcoes = Object.keys(CONVIDADOS);
       const linhas = Object.entries(qtd).flatMap(([uf, q]) => Array(q).fill(uf)).map((estado, i) => ({
-        id: i + 1, estado, regiao: estado === "São Paulo" ? ["Zona Leste", "Santos", "Zona Sul", "Franca"][i % 4] : null, local: "Local de teste", dia: "10/01/2027", horario: "15h",
+        id: i + 1, numero_sorteio: i + 1, estado, regiao: estado === "São Paulo" ? ["Zona Leste", "Santos", "Zona Sul", "Franca"][i % 4] : null, local: "Local de teste", dia: "10/01/2027", horario: "15h",
         convidados: opcoes[i % 7], nome_completo: `Pessoa Fictícia ${i + 1}`, whatsapp: `119000000${String(i).padStart(2, "0")}`,
         data_nascimento: `200${i % 9}-01-15`, cpf: `000000000${String(i).padStart(2, "0")}`, 
         autorizacao_responsavel: false, criado_em: new Date().toISOString()
@@ -519,6 +527,7 @@
       }
       if (acesso === "provisoria") return mostrarTela("trocaView");
       $("btnAdmins").classList.toggle("hidden", acesso !== "principal");
+      mostrarParticipantes(false);
       mostrarTela("dashboardView");
       await loadData();
     }
@@ -693,7 +702,7 @@
         if (cv && r.convidados !== cv) return false;
         if (!q) return true;
         return `${r.nome_completo} ${r.estado} ${r.regiao || ""}`.toLowerCase().includes(q)
-          || (qd && (digitos(r.cpf).includes(qd) || digitos(r.whatsapp).includes(qd)));
+          || (qd && (r.numero_sorteio === Number(qd) || digitos(r.cpf).includes(qd) || digitos(r.whatsapp).includes(qd)));
       });
     }
 
@@ -704,7 +713,7 @@
       $("btnMore").classList.toggle("hidden", visiveis.length === rows.length);
       $("responsesBody").innerHTML = visiveis.map((r) => `
         <tr class="selectable" data-id="${esc(r.id)}">
-          <td>#${esc(r.id)}</td>
+          <td>${fmtNumero(r)}</td>
           <td>${esc(r.estado)}</td>
           <td>${esc(r.regiao || "—")}</td>
           <td><span class="pill">${esc(r.convidados)}</span></td>
@@ -721,7 +730,7 @@
       const row = allRows.find((x) => x.id === selectedId);
       if (!row) return;
       const campos = [
-        ["Número do Sorteio", `#${row.id}`],
+        ["Número do Sorteio", fmtNumero(row)],
         ["Nome Completo", row.nome_completo],
         ["Estado / Local", `${row.estado}${row.regiao ? ` (${row.regiao})` : ""} — ${row.local || "A confirmar"}`],
         ["Convidados", row.convidados],
@@ -770,9 +779,9 @@
 
     // CSV: CPF sai mascarado, a menos que "Revelar CPFs" esteja ligado
     $("btnExportCsv").addEventListener("click", () => {
-      const headers = ["id", "estado", "regiao", "local", "dia", "horario", "convidados", "nome_completo", "whatsapp", "data_nascimento", "cpf", "autorizacao_responsavel", "criado_em"];
+      const headers = ["numero_sorteio", "estado", "regiao", "local", "dia", "horario", "convidados", "nome_completo", "whatsapp", "data_nascimento", "cpf", "autorizacao_responsavel", "criado_em"];
       const celula = (r, h) => {
-        let v = h === "cpf" ? fmtCpf(r.cpf) : h === "whatsapp" ? fmtFone(r.whatsapp) : typeof r[h] === "boolean" ? (r[h] ? "Sim" : "Não") : String(r[h] ?? "");
+        let v = h === "numero_sorteio" ? fmtNumero(r) : h === "cpf" ? fmtCpf(r.cpf) : h === "whatsapp" ? fmtFone(r.whatsapp) : typeof r[h] === "boolean" ? (r[h] ? "Sim" : "Não") : String(r[h] ?? "");
         if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // impede fórmula escondida no Excel
         return `"${v.replace(/"/g, '""')}"`;
       };
@@ -799,7 +808,7 @@
         }
         $("winnerCard").innerHTML = `
           <div style="font-weight:800; color:var(--accent);">GANHADOR SORTEADO</div>
-          <div style="font-size:20px; font-weight:800; margin:6px 0;">#${esc(currentWinner.id)} — ${esc(currentWinner.nome_completo)}</div>
+          <div style="font-size:20px; font-weight:800; margin:6px 0;">${fmtNumero(currentWinner)} — ${esc(currentWinner.nome_completo)}</div>
           <div style="font-size:13px;">Estado: ${esc(currentWinner.estado)}${currentWinner.regiao ? ` (${esc(currentWinner.regiao)})` : ""} • Convidados: ${esc(currentWinner.convidados)}</div>
           <div style="font-size:13px;">WhatsApp: ${esc(fmtFone(currentWinner.whatsapp))}</div>`;
         $("winnerCard").classList.remove("hidden");
@@ -826,6 +835,17 @@
         $("btnSaveWinner").disabled = false;
       }
     });
+
+    // A lista começa sempre escondida
+    function mostrarParticipantes(sim) {
+      $("participantes").classList.toggle("hidden", !sim);
+      $("detalheSecao").classList.toggle("hidden", !sim);
+      $("participantesAviso").classList.toggle("hidden", sim);
+      $("btnParticipantes").textContent = sim ? "Esconder participantes" : "Ver participantes";
+      $("btnParticipantes").classList.toggle("ghost", sim);
+      $("btnParticipantes").setAttribute("aria-expanded", sim);
+    }
+    $("btnParticipantes").addEventListener("click", () => mostrarParticipantes($("participantes").classList.contains("hidden")));
 
     // ---------- Imagem do ranking ----------
     async function desenharRanking(ranking) {

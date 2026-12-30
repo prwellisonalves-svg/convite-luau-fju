@@ -36,6 +36,7 @@ $$;
 -- 2. Inscrições
 create table public.inscricoes_luau_fju (
   id bigint generated always as identity primary key,
+  numero_sorteio integer not null constraint numero_sorteio_unico unique,
   estado text not null check (char_length(estado) between 2 and 40),
   regiao text check (char_length(regiao) between 2 and 40), -- só São Paulo
   local text check (char_length(local) <= 200),
@@ -61,6 +62,52 @@ create table public.inscricoes_luau_fju (
     autorizacao_responsavel
     or data_nascimento <= ((criado_em at time zone 'America/Sao_Paulo') - interval '18 years')::date)
 );
+
+-- Número do sorteio: 1, 2, 3... na ordem das inscrições, sem pular
+create table public.contador_luau_fju (
+  unico boolean primary key default true check (unico),
+  ultimo integer not null default 0
+);
+insert into public.contador_luau_fju default values;
+alter table public.contador_luau_fju enable row level security;
+revoke all on public.contador_luau_fju from anon, authenticated;
+
+-- Se a inscrição for recusada (CPF repetido, por exemplo), o número volta
+create function public.numerar_inscricao_luau()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.contador_luau_fju set ultimo = ultimo + 1 where unico returning ultimo into new.numero_sorteio;
+  return new;
+end;
+$$;
+revoke execute on function public.numerar_inscricao_luau() from public, anon, authenticated;
+create trigger numerar_inscricao before insert on public.inscricoes_luau_fju
+  for each row execute function public.numerar_inscricao_luau();
+
+-- O convite se inscreve por aqui e recebe só o próprio número de volta
+create function public.inscrever_luau(dados jsonb)
+returns integer
+language sql
+volatile
+security definer
+set search_path = ''
+as $$
+  insert into public.inscricoes_luau_fju (
+    estado, regiao, local, endereco, dia, horario, convidados, nome_completo,
+    whatsapp, data_nascimento, cpf, aceite_lgpd, aceite_versao, autorizacao_responsavel)
+  values (
+    dados->>'estado', dados->>'regiao', dados->>'local', dados->>'endereco', dados->>'dia',
+    dados->>'horario', dados->>'convidados', dados->>'nome_completo', dados->>'whatsapp',
+    (dados->>'data_nascimento')::date, dados->>'cpf', (dados->>'aceite_lgpd')::boolean,
+    dados->>'aceite_versao', coalesce((dados->>'autorizacao_responsavel')::boolean, false))
+  returning numero_sorteio;
+$$;
+revoke execute on function public.inscrever_luau(jsonb) from public, authenticated;
+grant execute on function public.inscrever_luau(jsonb) to anon, authenticated;
 
 -- 3. Ganhadores: cada inscrição só pode ganhar uma vez
 create table public.sorteios_luau_fju (
@@ -137,7 +184,7 @@ alter table public.admins_luau_fju enable row level security;
 revoke all on public.inscricoes_luau_fju, public.sorteios_luau_fju, public.admins_luau_fju
   from anon, authenticated;
 
--- Visitante: só envia, não lê nada e não escolhe id nem data de criação
+-- Visitante: só envia, não lê nada e não escolhe id, número nem data de criação
 grant insert (estado, regiao, local, endereco, dia, horario, convidados, nome_completo,
               whatsapp, data_nascimento, cpf, aceite_lgpd, aceite_versao,
               autorizacao_responsavel)
