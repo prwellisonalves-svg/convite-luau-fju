@@ -176,6 +176,68 @@ as $$
   limit 1;
 $$;
 
+-- Painel leve: totais por estado e bloco, já somados no banco (só administrador vê)
+create function public.resumo_luau()
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with g as (
+    select i.estado, i.regiao, count(*) as presentes, max(i.id) as ultimo,
+      sum(case i.convidados when '1 Convidado' then 1 when '2 Convidados' then 2 when '3 Convidados' then 3
+        when '4 Convidados' then 4 when '5 Convidados' then 5 when 'Mais de 5 convidados' then 6 else 0 end) as convidados,
+      count(s.id) as ganhadores
+    from public.inscricoes_luau_fju i
+    left join public.sorteios_luau_fju s on s.inscricao_id = i.id
+    group by i.estado, i.regiao
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'estado', g.estado, 'regiao', g.regiao, 'presentes', g.presentes, 'convidados', g.convidados,
+    'ganhadores', g.ganhadores, 'ultimo', g.ultimo, 'local', u.local, 'dia', u.dia, 'horario', u.horario)), '[]'::jsonb)
+  from g join public.inscricoes_luau_fju u on u.id = g.ultimo;
+$$;
+
+-- Participantes, um pedaço por vez, da inscrição mais nova para a mais antiga.
+-- O total só vem no primeiro pedaço (p_antes vazio).
+create function public.participantes_luau(
+  p_estado text default null, p_regiao text default null, p_convidados text default null,
+  p_busca text default null, p_antes bigint default null, p_limite integer default 50)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with b as (
+    select lower(coalesce(trim(p_busca), '')) as texto,
+      case when p_busca ~* '[a-zà-ú]' then '' else regexp_replace(coalesce(p_busca, ''), '\D', '', 'g') end as numeros
+  ), f as (
+    select i.*
+    from public.inscricoes_luau_fju i, b
+    where (p_estado is null or i.estado = p_estado)
+      and (p_regiao is null or i.regiao = p_regiao)
+      and (p_convidados is null or i.convidados = p_convidados)
+      and (b.texto = ''
+        or position(b.texto in lower(i.nome_completo || ' ' || i.estado || ' ' || coalesce(i.regiao, ''))) > 0
+        or (b.numeros <> '' and (
+          i.numero_sorteio::text = ltrim(b.numeros, '0')
+          or position(b.numeros in i.cpf) > 0
+          or position(b.numeros in i.whatsapp) > 0)))
+  ), p as (
+    select f.* from f
+    where p_antes is null or f.id < p_antes
+    order by f.id desc
+    limit least(greatest(p_limite, 1), 1000)
+  )
+  select jsonb_build_object(
+    'total', case when p_antes is null then (select count(*) from f) end,
+    'linhas', coalesce((
+      select jsonb_agg(to_jsonb(p) || jsonb_build_object('ganhou', s.id is not null) order by p.id desc)
+      from p left join public.sorteios_luau_fju s on s.inscricao_id = p.id), '[]'::jsonb));
+$$;
+
 -- 6. Permissões
 alter table public.inscricoes_luau_fju enable row level security;
 alter table public.sorteios_luau_fju enable row level security;
@@ -211,6 +273,10 @@ grant execute on function public.meu_acesso_luau() to authenticated;
 -- Só a função do servidor (supabase/functions/administradores) mexe nesta lista
 grant select, insert, update, delete on public.admins_luau_fju to service_role;
 grant execute on function public.sortear_luau(text, text) to authenticated;
+revoke execute on function public.resumo_luau() from public, anon;
+revoke execute on function public.participantes_luau(text, text, text, text, bigint, integer) from public, anon;
+grant execute on function public.resumo_luau() to authenticated;
+grant execute on function public.participantes_luau(text, text, text, text, bigint, integer) to authenticated;
 grant execute on function public.cpf_valido(text) to anon, authenticated;
 
 commit;
