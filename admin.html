@@ -294,7 +294,10 @@
     </section>
 
     <section class="card hidden" id="regioesCard">
-      <h3 style="margin:0 0 4px; color:var(--accent);">São Paulo por Bloco</h3>
+      <div class="titulo-acao">
+        <h3 style="margin:0; color:var(--accent);">São Paulo por Bloco</h3>
+        <button type="button" class="green" id="btnBlocosImg">Baixar imagem</button>
+      </div>
       <div class="msg" style="margin:0 0 12px;">Ordenado por presentes. Clique no bloco para abrir o painel dele.</div>
       <div class="rank-wrap">
         <table>
@@ -303,6 +306,7 @@
         </table>
       </div>
       <div class="msg" id="regioesVazias"></div>
+      <div class="msg" id="blocosImgMsg" role="status"></div>
     </section>
 
     <section class="card">
@@ -884,7 +888,7 @@
     $("btnParticipantes").addEventListener("click", () => mostrarParticipantes($("participantes").classList.contains("hidden")));
 
     // ---------- Imagem do ranking ----------
-    async function desenharRanking(ranking) {
+    async function desenharRanking(ranking, titulo, coluna) {
       const logo = new Image();
       logo.src = "arte/logo.webp";
       await Promise.all([logo.decode(), ...[600, 700, 800].map((p) => document.fonts.load(`${p} 30px Outfit`, "Ranking ção").catch(() => {}))]);
@@ -911,12 +915,12 @@
       x.fillRect(0, 0, L, c.height);
       const lh = 270, lw = lh * logo.naturalWidth / logo.naturalHeight;
       x.drawImage(logo, (L - lw) / 2, 36, lw, lh);
-      texto("Ranking dos Estados", L / 2, 366, 800, 60, "#fff", "center");
+      texto(titulo, L / 2, 366, 800, 60, "#fff", "center");
       caixa(M, TOPO, L - 2 * M, c.height - TOPO - M, 32, "#fff");
 
       const COL = { pos: 112, nome: 168, barra: 495, presentes: 1000 };
       const cab = TOPO + 50;
-      texto("Estado", COL.nome, cab, 700, 23, "#56456f");
+      texto(coluna, COL.nome, cab, 700, 23, "#56456f");
       texto("Cadastrados", COL.presentes, cab, 700, 23, "#56456f", "right");
 
       const maior = ranking[0].presentes;
@@ -939,23 +943,27 @@
       return new Promise((ok, falha) => c.toBlob((b) => b ? ok(b) : falha(new Error("imagem vazia")), "image/png"));
     }
 
-    $("btnRankImg").addEventListener("click", async () => {
-      const ranking = calcularRanking();
-      $("rankImgMsg").textContent = ranking.length ? "" : "Ainda não há inscrições para montar a imagem.";
+    async function baixarRanking(botao, aviso, ranking, titulo, coluna, arquivo) {
+      aviso.textContent = ranking.length ? "" : "Ainda não há inscrições para montar a imagem.";
       if (!ranking.length) return;
-      $("btnRankImg").disabled = true;
+      botao.disabled = true;
       try {
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(await desenharRanking(ranking));
-        a.download = "ranking-luau-fju.png";
+        a.href = URL.createObjectURL(await desenharRanking(ranking, titulo, coluna));
+        a.download = arquivo;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 60000);
       } catch {
-        $("rankImgMsg").textContent = "Não consegui criar a imagem. Recarregue a página e tente de novo.";
+        aviso.textContent = "Não consegui criar a imagem. Recarregue a página e tente de novo.";
       } finally {
-        $("btnRankImg").disabled = false;
+        botao.disabled = false;
       }
-    });
+    }
+    $("btnRankImg").addEventListener("click", (e) =>
+      baixarRanking(e.target, $("rankImgMsg"), calcularRanking(), "Ranking dos Estados", "Estado", "ranking-luau-fju.png"));
+    $("btnBlocosImg").addEventListener("click", (e) =>
+      baixarRanking(e.target, $("blocosImgMsg"), calcularRanking(grupos.filter((g) => g.estado === "São Paulo"), "regiao"),
+        "Ranking de São Paulo", "Bloco", "ranking-blocos-sao-paulo.png"));
 
     // ---------- Administradores (só o principal) ----------
     async function carregarAdmins() {
