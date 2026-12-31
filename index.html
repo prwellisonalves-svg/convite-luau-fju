@@ -21,7 +21,7 @@
       setTimeout(() => { i.src = i.getAttribute("src").split("?")[0] + "?v=" + vez; }, 700 * vez);
     }, true);
   </script>
-  <link rel="preload" as="image" href="arte/tela-1c.webp">
+  <link rel="preload" as="image" href="arte/tela-1d.webp">
   <link rel="stylesheet" href="arte/fonte.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -35,14 +35,14 @@
       --rosa: #d6006f;
       --amarelo: #ffd000;
       --erro: #b00040;
-      --pincel: 'Caveat Brush', 'Outfit', cursive;
+      --pincel: 'Protest Riot', 'Outfit', cursive;
     }
-    @font-face { font-family: "Damion"; font-display: swap; src: url(arte/damion.woff2) format("woff2"); }
+    @font-face { font-family: "Protest Riot"; font-display: swap; src: url(arte/protest.woff2) format("woff2"); }
     * { box-sizing: border-box; font-family: 'Outfit', system-ui, sans-serif; }
     [hidden] { display: none !important; }
     body { margin: 0; min-height: 100svh; background: linear-gradient(#1f0730, #2f0444); display: grid; place-items: center; color: var(--roxo-escuro); }
 
-    .screen { display: none; position: relative; width: var(--w); min-height: calc(var(--u) * 1920); background: #38024d; overflow: hidden; }
+    .screen { display: none; position: relative; width: var(--w); min-height: calc(var(--u) * 1920); background: #5c0174; overflow: hidden; }
     .screen.active { display: block; animation: entra 0.3s ease; }
     @keyframes entra { from { opacity: 0; } to { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .screen.active, .tremer { animation: none !important; } }
@@ -55,98 +55,71 @@
     .area { background: transparent; border-radius: 999px; }
     .area:active { background: rgba(255, 255, 255, 0.25); }
 
-    .btn { min-height: 46px; padding: 8px 12px; border-radius: 999px; font-family: var(--pincel); font-size: max(19px, calc(var(--u) * 54)); line-height: 1.05; color: var(--roxo); background: linear-gradient(#ffdf00, #ffab00); box-shadow: calc(var(--u) * 10) calc(var(--u) * 12) 0 #3d0068; transition: transform 0.12s; }
-    .btn:active { transform: translate(2px, 3px); }
-    .btn:disabled { opacity: 0.7; cursor: wait; }
-    .btn.rosa { background: var(--rosa); color: #fff; }
-    .btn.branco { background: #fff; }
     .voltar { top: calc(var(--u) * 28); left: calc(var(--u) * 28); width: 44px; height: 44px; border-radius: 50%; background: rgba(43, 10, 78, 0.75); color: #fff; font-size: 22px; line-height: 1; padding: 0; }
 
     .test-banner { position: fixed; z-index: 9; top: 0; left: 50%; transform: translateX(-50%); background: var(--amarelo); color: var(--roxo-escuro); font-weight: 700; font-size: 12px; padding: 4px 12px; border-radius: 0 0 10px 10px; white-space: nowrap; pointer-events: none; }
 
-    /* Tela 1 */
-    #estadoSelect { left: calc(var(--u) * 168); width: calc(var(--u) * 744); }
-    #convidadosSelect { left: calc(var(--u) * 168); width: calc(var(--u) * 744); }
-    #estadoSelect, #regiaoSelect { top: calc(var(--u) * 1558); }
-    #estadoSelect, #regiaoSelect, #convidadosSelect { height: calc(var(--u) * 108); padding: 0 calc(var(--u) * 90) 0 calc(var(--u) * 44); border-radius: 999px; border: calc(var(--u) * 6) solid var(--roxo); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234b0082' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right calc(var(--u) * 40) center / calc(var(--u) * 38); -webkit-appearance: none; appearance: none; color: var(--roxo); font-weight: 700; font-size: max(16px, calc(var(--u) * 44)); text-overflow: ellipsis; }
-    .com-regiao #estadoSelect { left: calc(var(--u) * 40); width: calc(var(--u) * 396); }
-    .com-regiao #estadoSelect, #regiaoSelect { padding: 0 calc(var(--u) * 76) 0 calc(var(--u) * 32); background-position: right calc(var(--u) * 28) center; }
-    #regiaoSelect { left: calc(var(--u) * 450); width: calc(var(--u) * 590); }
+    /* Campos: ficam dentro do espaço branco da arte */
+    .campo-arte { left: calc(var(--u) * 172); width: calc(var(--u) * 732); height: calc(var(--u) * 102); display: flex; border-radius: 999px; overflow: hidden; }
+    .campo-arte select { flex: 1 1 0; min-width: 0; height: 100%; margin: 0; border: 0; border-radius: 0; padding: 0 calc(var(--u) * 84) 0 calc(var(--u) * 44); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234b0082' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right calc(var(--u) * 36) center / calc(var(--u) * 36); -webkit-appearance: none; appearance: none; color: var(--roxo); font-family: var(--pincel); font-size: max(17px, calc(var(--u) * 50)); letter-spacing: 0.01em; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+    .campo-arte select option { font-family: 'Outfit', system-ui, sans-serif; }
+    .campo-arte select:focus-visible { outline: none; box-shadow: none; }
+    .campo-arte:focus-within { box-shadow: 0 0 0 calc(var(--u) * 8) #ff0090; }
+    .com-regiao #estadoSelect { flex: 0 0 23%; padding: 0 calc(var(--u) * 50) 0 calc(var(--u) * 36); background-position: right calc(var(--u) * 14) center; background-size: calc(var(--u) * 28); }
+    .com-regiao select { font-size: max(16px, calc(var(--u) * 44)); letter-spacing: 0; }
+    .com-regiao #regiaoSelect { border-left: calc(var(--u) * 5) solid #d9c4ea; padding: 0 calc(var(--u) * 72) 0 calc(var(--u) * 24); background-position: right calc(var(--u) * 30) center; background-size: calc(var(--u) * 28); }
     .tremer { animation: tremer 0.35s; }
     @keyframes tremer { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
     .balao { left: 8%; right: 8%; text-align: center; font-weight: 700; font-size: 15px; color: #fff; }
     .balao:not(:empty)::before { content: "⚠ "; }
 
-    /* Letras 3D, no estilo do "Que legal!" da arte */
-    .letra { display: block; position: relative; z-index: 0; font-family: "Damion", var(--pincel); font-weight: 400; line-height: 1.08; text-wrap: balance; color: #ffc233; -webkit-text-stroke: 0.03em currentColor; text-shadow: 0.03em 0.05em 0 #d9660a, 0.06em 0.09em 0 #b8480a; }
-    .letra::before { content: attr(data-t); position: absolute; inset: 0; z-index: -1; color: #43107c; -webkit-text-stroke: 0.27em #43107c; stroke-linejoin: round; paint-order: stroke; text-shadow: 0.05em 0.1em 0 #43107c; filter: drop-shadow(0 0.1em 0.1em rgba(30, 0, 50, 0.5)); }
-    .letra.branca { color: #fff; }
+    /* Tela 2: a faixa com estado, data e local troca conforme a escolha */
+    .faixa-local { left: 0; top: calc(var(--u) * 640); width: calc(var(--u) * 1080); height: calc(var(--u) * 590); display: block; padding: 0; pointer-events: none; color: #fff; font-weight: 700; font-size: 18px; line-height: 1.4; text-align: center; }
 
-    /* Tela 2 */
-    .titulo2 { left: 50%; top: calc(var(--u) * 84); width: calc(var(--u) * 560); height: auto; transform: translateX(-50%); }
-    .local { left: calc(var(--u) * 60); right: calc(var(--u) * 60); top: calc(var(--u) * 486); height: calc(var(--u) * 670); display: flex; align-items: flex-start; justify-content: center; text-align: center; }
-    .local > div { --t: 1; width: 100%; transform: rotate(-3deg); display: grid; gap: calc(var(--u) * 26 * var(--t)); }
-    .local .letra { font-size: calc(var(--u) * 94 * var(--t)); }
-    #infoEstado { font-size: calc(var(--u) * 128 * var(--t)); }
-    #infoEndereco { font-size: calc(var(--u) * 62 * var(--t)); }
-    #convidadosSelect { top: calc(var(--u) * 1560); }
-    #btnIr { left: calc(var(--u) * 168); width: calc(var(--u) * 744); top: calc(var(--u) * 1700); height: calc(var(--u) * 126); }
-
-    /* Tela 3 */
-    #screen3.active, #screen4.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    #screen3.active { gap: calc(var(--u) * 44); padding: calc(var(--u) * 60) calc(var(--u) * 56); }
-    .premios { position: relative; z-index: 2; width: 100%; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 34); text-align: center; padding-top: calc(var(--u) * 16); }
-    .premios .letra { transform: rotate(-3deg); }
-    .premios .menor { font-size: calc(var(--u) * 150); line-height: 0.95; }
-    .premios .maior { font-size: calc(var(--u) * 190); line-height: 0.95; }
-    .presente { width: calc(var(--u) * 230); height: auto; transform: rotate(-6deg); filter: drop-shadow(0 calc(var(--u) * 8) calc(var(--u) * 10) rgba(20, 0, 40, 0.55)); }
-    #irForm { position: relative; z-index: 2; display: block; width: calc(var(--u) * 860); margin: 0 auto; padding: 0; background: none; border-radius: calc(var(--u) * 80); flex: none; }
-    #irForm:active { filter: brightness(1.1); }
-    #irForm > img:first-child { display: block; width: 100%; height: auto; }
-    #raffleForm { width: 100%; }
-    form { position: relative; z-index: 2; color: #fff; background: rgba(52, 14, 84, 0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1.5px solid rgba(255, 255, 255, 0.28); border-radius: 22px; padding: 14px 14px 18px; }
-    .dois { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 0 8px; align-items: start; }
+    /* Tela 3: o painel escuro é desenhado aqui para poder crescer com avisos e termos */
+    #screen3.active { padding: calc(var(--u) * 845) calc(var(--u) * 84) calc(var(--u) * 71); }
+    form { position: relative; z-index: 2; min-height: calc(var(--u) * 1004); display: flex; flex-direction: column; color: #fff; background: rgba(25, 0, 50, 0.75); border-radius: calc(var(--u) * 72); padding: calc(var(--u) * 30) calc(var(--u) * 40) calc(var(--u) * 42); }
+    .dois { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 0 7px; align-items: start; }
     @media (max-width: 339px) { .dois { grid-template-columns: 1fr; } }
-    .campo label { display: block; font-size: 14px; font-weight: 700; color: #fff; margin: 8px 0 3px; }
-    .campo input { width: 100%; min-width: 0; height: 44px; padding: 0 8px; border-radius: 12px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.94); color: var(--roxo-escuro); font-size: 16px; -webkit-appearance: none; appearance: none; }
+    .campo label { display: block; font-size: 14px; line-height: 1.25; font-weight: 700; color: #fff; margin: 5px 0 3px; }
+    .campo input { width: 100%; min-width: 0; height: max(40px, calc(var(--u) * 112)); padding: 0 10px; border-radius: 12px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.94); color: var(--roxo-escuro); font-size: 16px; -webkit-appearance: none; appearance: none; }
+    #cpf { padding: 0 7px; letter-spacing: -0.035em; }
+    #nascimento { padding: 0 6px; letter-spacing: -0.035em; }
+    #nascimento::-webkit-calendar-picker-indicator { margin-left: 0; }
+    @media (min-width: 340px) and (max-width: 379px) { .dois { grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); } }
     input[aria-invalid="true"] { border-color: #ffd84d; }
     form :focus-visible { outline-color: var(--amarelo); box-shadow: none; }
     .field-error { color: #ffe27a; font-size: 13px; font-weight: 700; margin-top: 3px; }
     .field-error:empty { display: none; }
-    .check { display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 1.35; margin-top: 12px; cursor: pointer; }
+    .check { display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 1.35; margin-top: 9px; cursor: pointer; }
     .check input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--rosa); }
-    details { margin-top: 2px; font-size: 13px; line-height: 1.45; }
-    summary { cursor: pointer; color: #fff; font-weight: 700; padding: 6px 0; text-decoration: underline; }
+    details { margin: 0 0 6px; font-size: 13px; line-height: 1.45; }
+    summary { cursor: pointer; color: #fff; font-weight: 700; padding: 4px 0; text-decoration: underline; }
     details p { margin: 6px 0; }
     details h3 { margin: 12px 0 4px; font-size: 14px; color: var(--amarelo); }
-    form .btn { width: 100%; margin-top: 10px; }
+    .linha-aceite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+    #btnEnviar { display: block; width: calc(100% + var(--u) * 32); margin: auto calc(var(--u) * -16) 0; padding: 0; background: none; border-radius: 999px; }
+    #btnEnviar img { display: block; width: 100%; height: auto; }
+    #btnEnviar:active { filter: brightness(1.12); }
+    #btnEnviar:disabled { opacity: 0.6; cursor: wait; }
 
     /* Tela 4 */
-    #screen4.active { justify-content: flex-start; padding: calc(var(--u) * 40) calc(var(--u) * 70) calc(var(--u) * 50); }
-    #screen4 > :not(.arte, .sr, .sobre) { position: relative; z-index: 2; flex: none; }
-    .pronto { width: calc(var(--u) * 640); height: auto; }
-    .confirmada { width: calc(var(--u) * 880); height: auto; margin-top: calc(var(--u) * -26); }
-    .bilhete { width: calc(var(--u) * 800); margin-top: calc(var(--u) * 30); transform: rotate(-2deg); filter: drop-shadow(calc(var(--u) * 10) calc(var(--u) * 12) 0 #43107c); }
-    .bilhete p { margin: 0; display: grid; grid-template-columns: 43% 1fr; align-items: center; text-align: center; color: var(--roxo); background: linear-gradient(#fff, #ffeec2); padding: calc(var(--u) * 22) calc(var(--u) * 44); --f: calc(var(--u) * 30); -webkit-mask: radial-gradient(circle var(--f) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--f) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle var(--f) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--f) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
-    .bilhete span { font-family: var(--pincel); font-size: calc(var(--u) * 56); line-height: 1.02; border-right: calc(var(--u) * 5) dashed #b98ad6; padding: calc(var(--u) * 6) calc(var(--u) * 20) calc(var(--u) * 6) 0; }
-    .bilhete strong { font-size: calc(var(--u) * 128); font-weight: 800; line-height: 1; letter-spacing: 0.04em; color: var(--rosa); font-variant-numeric: tabular-nums; }
-    .bilhete strong.longo { font-size: calc(var(--u) * 100); letter-spacing: 0; }
-    .quadro { width: calc(var(--u) * 700); height: calc(var(--u) * 700); margin-top: calc(var(--u) * 54); }
-    #pilulaShare { width: calc(var(--u) * 760); margin-top: calc(var(--u) * 30); padding: 0; background: none; border-radius: 999px; }
-    #pilulaShare:active { filter: brightness(1.1); }
-    #pilulaShare img { display: block; width: 100%; height: auto; }
+    #screen4.active { padding: calc(var(--u) * 1812) calc(var(--u) * 70) calc(var(--u) * 40); }
+    .numero { left: calc(var(--u) * 502); top: calc(var(--u) * 468); width: calc(var(--u) * 350); height: calc(var(--u) * 150); display: grid; place-items: center; transform: rotate(-3.2deg); font-family: var(--pincel); font-size: calc(var(--u) * 138); line-height: 1; letter-spacing: 0.03em; color: #ff0090; white-space: nowrap; }
+    .numero.longo { font-size: calc(var(--u) * 98); letter-spacing: 0; }
+    .numero.sem { font-size: calc(var(--u) * 44); letter-spacing: 0; white-space: normal; text-align: center; color: var(--roxo); }
+    .quadro { left: calc(var(--u) * 148); top: calc(var(--u) * 682); width: calc(var(--u) * 784); height: calc(var(--u) * 784); }
     #moldura { width: 100%; height: 100%; border-radius: calc(var(--u) * 36); box-shadow: 0 calc(var(--u) * 14) calc(var(--u) * 40) rgba(43, 10, 78, 0.55); display: block; }
     #moldura.com-foto { touch-action: none; cursor: grab; }
     .foto { position: absolute; left: 33%; top: 34%; width: 58%; height: 40%; display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; cursor: pointer; color: var(--roxo); font-family: var(--pincel); font-size: max(17px, calc(var(--u) * 50)); line-height: 1.05; border-radius: 14px; }
     .foto svg { width: calc(var(--u) * 120); color: var(--rosa); }
     .foto input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    .zoom { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; color: #fff; font-size: 14px; font-weight: 600; }
+    .extras { position: relative; z-index: 2; display: grid; gap: calc(var(--u) * 14); }
+    .zoom { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; color: #fff; font-size: 14px; font-weight: 600; }
     .zoom input { width: 100%; height: 28px; margin: 0; accent-color: var(--amarelo); }
-    .acoes { width: 100%; margin-top: calc(var(--u) * 30); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 24) calc(var(--u) * 28); }
-    .links { grid-column: 1 / -1; display: flex; justify-content: center; gap: 28px; }
-    .acoes .btn { display: grid; place-items: center; }
-    .acoes .link { background: none; color: #fff; text-decoration: underline; font-size: 15px; min-height: 40px; display: grid; place-items: center; cursor: pointer; position: relative; }
-    #fotoMsg { grid-column: 1 / -1; color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
+    .links { display: flex; justify-content: center; gap: 28px; }
+    .link { background: none; color: #fff; text-decoration: underline; font-size: 15px; min-height: 40px; display: grid; place-items: center; cursor: pointer; }
+    #fotoMsg { color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
     #fotoMsg:empty { display: none; }
   </style>
 </head>
@@ -156,32 +129,27 @@
   <main>
     <!-- TELA 1 -->
     <section class="screen active" id="screen1">
-      <img class="arte" src="arte/tela-1c.webp" alt="Luau FJU, a curtida forever. Muita música, teatro musical, sorteio de prêmios, palestra e muito mais." />
+      <img class="arte" src="arte/tela-1d.webp" alt="Luau FJU, a curtida forever. Muita música, teatro musical, sorteio de prêmios, palestra e muito mais." />
       <h1 class="sr">Luau FJU 2027</h1>
       <label class="sr" for="estadoSelect">De qual estado você vai participar?</label>
-      <select class="sobre" id="estadoSelect"><option value="">Qual é o seu estado?</option></select>
       <label class="sr" for="regiaoSelect">Qual é a sua área em São Paulo?</label>
-      <select class="sobre" id="regiaoSelect" hidden><option value="">Qual área?</option></select>
-      <button class="sobre area" id="btnStart" type="button" aria-label="Bora participar? Clique aqui" style="left:calc(var(--u)*168);top:calc(var(--u)*1698);width:calc(var(--u)*744);height:calc(var(--u)*136)"></button>
-      <div class="sobre balao" id="estadoErro" role="alert" style="top:calc(var(--u)*1842)"></div>
+      <div class="sobre campo-arte" style="top:calc(var(--u)*1558)">
+        <select id="estadoSelect"><option value="">Qual é o seu estado?</option></select>
+        <select id="regiaoSelect" hidden><option value="">Qual área?</option></select>
+      </div>
+      <button class="sobre area" id="btnStart" type="button" aria-label="Bora participar? Clique aqui" style="left:calc(var(--u)*168);top:calc(var(--u)*1702);width:calc(var(--u)*744);height:calc(var(--u)*128)"></button>
+      <div class="sobre balao" id="estadoErro" role="alert" style="top:calc(var(--u)*1838)"></div>
     </section>
 
     <!-- TELA 2 -->
     <section class="screen" id="screen2">
-      <img class="arte" src="arte/tela-2c.webp" alt="" />
-      <img class="sobre titulo2" src="arte/titulo-2.webp" width="866" height="561" alt="" />
+      <img class="arte" src="arte/tela-2d.webp" alt="" />
+      <img class="sobre faixa-local" id="faixaLocal" width="1080" height="590" alt="" />
       <h2 class="sr" tabindex="-1">Que legal! Você vai vir sozinho ou vai trazer seus amigos?</h2>
       <button class="sobre voltar" type="button" data-ir="1" aria-label="Voltar">←</button>
-      <div class="sobre local">
-        <div id="infoTexto">
-          <span class="letra branca" id="infoEstado"></span>
-          <span class="letra" id="infoDataHora"></span>
-          <span class="letra" id="infoLocal"></span>
-          <span class="letra branca" id="infoEndereco"></span>
-        </div>
-      </div>
       <label class="sr" for="convidadosSelect">Você vai vir sozinho ou vai trazer seus amigos?</label>
-      <select class="sobre" id="convidadosSelect">
+      <div class="sobre campo-arte" style="top:calc(var(--u)*1562)">
+      <select id="convidadosSelect">
         <option value="">Quantos amigos?</option>
         <option value="Só eu">Vou só eu</option>
         <option value="1 Convidado">1 amigo</option>
@@ -191,23 +159,16 @@
         <option value="5 Convidados">5 amigos</option>
         <option value="Mais de 5 convidados">Mais de 5 amigos</option>
       </select>
-      <button class="sobre btn" id="btnIr" type="button">Continuar</button>
-      <div class="sobre balao" id="convidadosErro" role="alert" style="top:calc(var(--u)*1842)"></div>
+      </div>
+      <button class="sobre area" id="btnIr" type="button" aria-label="Continuar" style="left:calc(var(--u)*167);top:calc(var(--u)*1716);width:calc(var(--u)*744);height:calc(var(--u)*104)"></button>
+      <div class="sobre balao" id="convidadosErro" role="alert" style="top:calc(var(--u)*1834)"></div>
     </section>
 
     <!-- TELA 3 -->
     <section class="screen" id="screen3">
-      <img class="arte" src="arte/fundo-escuro.webp" alt="" />
+      <img class="arte" src="arte/tela-3d.webp" alt="" />
       <h2 class="sr" tabindex="-1">E para finalizar, a gente vai sortear uns prêmios muito legais no evento. Preencha para concorrer.</h2>
       <button class="sobre voltar" type="button" data-ir="2" aria-label="Voltar">←</button>
-      <div class="premios" aria-hidden="true">
-        <img class="presente" src="arte/premio-presente.webp" alt="" />
-        <div>
-          <span class="letra branca menor" data-t="Sorteio de">Sorteio de</span>
-          <span class="letra maior" data-t="Prêmios!">Prêmios!</span>
-        </div>
-      </div>
-      <button id="irForm" type="button"><img src="arte/cartao-3b.webp" width="925" height="393" alt="E para finalizar, a gente vai sortear uns prêmios muito legais no evento, então clica aqui para concorrer." /></button>
       <form id="raffleForm" novalidate>
         <div class="campo">
           <label for="nome">Nome completo</label>
@@ -258,20 +219,18 @@
           <p><strong>Quando:</strong> o sorteio pode acontecer no dia do evento ou depois dele, por um dos nossos canais, sem data prevista.</p>
         </details>
         <div class="field-error" id="envioErro" role="alert"></div>
-        <button class="btn rosa" type="submit" id="btnEnviar">Confirmar presença</button>
+        <div class="sr" id="envioMsg" role="status"></div>
+        <button type="submit" id="btnEnviar"><img src="arte/btn-confirmar.webp" width="864" height="105" alt="Confirmar presença" /></button>
       </form>
     </section>
 
     <!-- TELA 4 -->
     <section class="screen" id="screen4">
-      <img class="arte" src="arte/fundo-escuro.webp" alt="" />
+      <img class="arte" src="arte/tela-4d.webp" alt="" />
       <h2 class="sr" tabindex="-1">Pronto! Sua presença está confirmada. Te esperamos no Luau FJU 2027.</h2>
-      <img class="pronto" src="arte/pronto-4.webp" width="749" height="325" alt="" />
-      <img class="confirmada" src="arte/confirmada-4.webp" width="903" height="177" alt="" />
-      <div class="bilhete" id="bilhete" hidden>
-        <p><span>Seu número<br>de sorteio é</span> <strong id="numeroSorteio"></strong></p>
-      </div>
-      <div class="quadro">
+      <p class="sr">Seu número de sorteio é</p>
+      <strong class="sobre numero" id="numeroSorteio"></strong>
+      <div class="sobre quadro">
         <canvas id="moldura" width="1080" height="1080" role="img" aria-label="Moldura do Luau FJU com data, hora, local e a sua foto"></canvas>
         <label class="foto" id="fotoVazia">
           <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="11" r="4"/></svg>
@@ -279,12 +238,12 @@
           <input type="file" id="photoInput" accept="image/*" />
         </label>
       </div>
-      <button id="pilulaShare" type="button"><img src="arte/faixa-4b.webp" width="854" height="185" alt="Agora, compartilha essa foto com seus amigos" /></button>
-      <div class="acoes">
-        <button class="btn" id="btnShare" type="button">Compartilhar</button>
-        <button class="btn branco" id="btnDownload" type="button">Baixar foto</button>
-        <label class="zoom" id="zoomBox" hidden><span>Arraste a foto • Zoom</span><input type="range" id="zoom" min="1" max="3" step="0.02" value="1" /></label>
+      <button class="sobre area" id="pilulaShare" type="button" aria-label="Agora, compartilha essa foto com seus amigos" style="left:calc(var(--u)*162);top:calc(var(--u)*1510);width:calc(var(--u)*730);height:calc(var(--u)*135)"></button>
+      <button class="sobre area" id="btnShare" type="button" aria-label="Compartilhar" style="left:calc(var(--u)*157);top:calc(var(--u)*1689);width:calc(var(--u)*354);height:calc(var(--u)*107)"></button>
+      <button class="sobre area" id="btnDownload" type="button" aria-label="Baixar foto" style="left:calc(var(--u)*557);top:calc(var(--u)*1689);width:calc(var(--u)*354);height:calc(var(--u)*107)"></button>
+      <div class="extras">
         <div id="fotoMsg" role="status"></div>
+        <label class="zoom" id="zoomBox" hidden><span>Arraste a foto • Zoom</span><input type="range" id="zoom" min="1" max="3" step="0.02" value="1" /></label>
         <div class="links">
           <label class="link" for="photoInput" id="trocarFoto" hidden>Trocar foto</label>
           <button class="link" id="btnNovo" type="button">Nova inscrição</button>
@@ -353,7 +312,7 @@
       "ABC": TEMPLO,
       "Bauru": TEMPLO,
       "Campinas": TEMPLO,
-      "Franca": { local: "Associação dos Servidores Públicos", endereco: "Av. São Vicente, 400 - Jardim Noêmia", dia: "10/01/2027", horario: "15h", curto: "Assoc. dos Servidores" },
+      "Franca": { local: "Associação dos Servidores Públicos", endereco: "Av. São Vicente, 4000 - Jardim Noêmia", dia: "10/01/2027", horario: "15h", curto: "Assoc. dos Servidores" },
       "Guarulhos": TEMPLO,
       "Itaquera": TEMPLO,
       "Jundiaí": TEMPLO,
@@ -443,6 +402,8 @@
       $("regiaoSelect").hidden = !sim;
       $("screen1").classList.toggle("com-regiao", sim);
       if (!sim) $("regiaoSelect").value = "";
+      // Com os dois campos lado a lado, "SP" deixa o nome da área caber inteiro
+      [...$("estadoSelect").options].find((o) => LOCAIS[o.value]?.estado === "São Paulo").text = sim ? "SP" : "São Paulo";
       $("estadoErro").textContent = "";
     }
     $("estadoSelect").addEventListener("change", mostrarRegiao);
@@ -458,56 +419,28 @@
       if (pedeRegiao() && !$("regiaoSelect").value) { cobrar($("regiaoSelect"), "Escolha a sua área."); return; }
       const regiao = $("regiaoSelect").value || null;
       inscricao = { ...LOCAIS[Number(sel.value)], ...(regiao && REGIOES_SP[regiao]), regiao };
-      escreverLocal();
+      mostrarLocal();
       irPara(2);
-      ajustarLocal();
     });
 
-    // "No Rio de Janeiro será sábado, dia 9 de janeiro, às 15h, no Parque Rita Lee"
-    const COM_EM = ["Alagoas", "Goiás", "Mato Grosso", "Mato Grosso do Sul", "Minas Gerais", "Pernambuco", "Rondônia", "Roraima", "Santa Catarina", "São Paulo", "Sergipe"];
-    const COM_NA = ["Bahia", "Paraíba"];
-    const LOCAL_COM_NA = /^(Associação|Cabeceira|Catedral|Concha|Esplanada|Orla|Praça|Prainha|Rua) /;
-
-    // Na tela, sem CEP, sem sigla do estado e sem repetir o nome dele (o cadastro guarda completo)
-    const enderecoCurto = (e, estado) => e
-      .replace(/,? *\d{5}-\d{3}/, "")
-      .replace(/( - |\/)[A-Z]{2}$/, "")
-      .replace(new RegExp(`, ${estado}$`), "");
-
-    function escreverLocal() {
+    // Cada estado tem a sua arte em arte/locais. Franca, Presidente Prudente e Santos têm a própria;
+    // as outras áreas de São Paulo usam a do Templo.
+    function arteDoLocal() {
+      const i = $("estadoSelect").value;
+      if (i === "") return "";
+      const regiao = $("regiaoSelect").value;
+      const nome = regiao && REGIOES_SP[regiao] !== TEMPLO ? regiao : LOCAIS[Number(i)].estado;
+      return `arte/locais/${nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-")}.webp`;
+    }
+    // Se a arte não carregar, o texto alternativo mostra data e local
+    function mostrarLocal() {
       const { estado, regiao, dia, horario, local, endereco } = inscricao;
-      // Área com evento próprio (Franca, Santos...) usa o nome da cidade
-      const cidade = regiao && REGIOES_SP[regiao] !== TEMPLO ? regiao : "";
-      const onde = cidade ? `Em ${cidade}` : `${COM_EM.includes(estado) ? "Em" : COM_NA.includes(estado) ? "Na" : "No"} ${estado}`;
-      let quando = "será em breve!";
-      if (dia !== AC) {
-        const [d, m, a] = dia.split("/").map(Number);
-        const t = new Date(a, m - 1, d);
-        quando = `será ${t.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "")}, dia ${d} de ${t.toLocaleDateString("pt-BR", { month: "long" })}, às ${horario},`.replace(/(dia .*)/, (t) => t.replace(/ /g, "\u00a0"));
-      }
-      const textos = {
-        infoEstado: onde,
-        infoDataHora: quando,
-        infoLocal: local === AC ? "Data e local a confirmar" : local.startsWith("Em ") ? local.replace("Em", "em") : `${LOCAL_COM_NA.test(local) ? "na" : "no"} ${local}`,
-        infoEndereco: endereco === AC ? "" : enderecoCurto(endereco, estado)
-      };
-      for (const [id, t] of Object.entries(textos)) {
-        $(id).textContent = $(id).dataset.t = t;
-        $(id).hidden = !t;
-      }
+      const img = $("faixaLocal");
+      img.alt = dia === AC ? `${estado}: data e local em breve.` : `${regiao && REGIOES_SP[regiao] !== TEMPLO ? regiao : estado}: ${dia}, às ${horario}. ${local}. ${endereco}.`;
+      if (img.getAttribute("src") !== arteDoLocal()) { img.removeAttribute("src"); img.src = arteDoLocal(); }
     }
-
-    // Endereço comprido: diminui as letras até caber entre o título e a faixa amarela
-    function ajustarLocal() {
-      const caixa = $("infoTexto"), max = caixa.parentElement.clientHeight;
-      if (!max) return;
-      for (let t = 1; t >= 0.5; t -= 0.04) {
-        caixa.style.setProperty("--t", t);
-        if (caixa.offsetHeight <= max) break;
-      }
-    }
-    document.fonts.load('40px "Damion"').then(ajustarLocal).catch(() => {});
-    addEventListener("resize", ajustarLocal);
+    // Adianta a arte assim que a pessoa escolhe
+    ["estadoSelect", "regiaoSelect"].forEach((id) => $(id).addEventListener("change", () => { const a = arteDoLocal(); if (a) new Image().src = a; }));
 
     $("convidadosSelect").addEventListener("change", () => { $("convidadosErro").textContent = ""; });
     $("btnIr").addEventListener("click", () => {
@@ -516,7 +449,6 @@
       inscricao.convidados = sel.value;
       irPara(3);
     });
-    $("irForm").addEventListener("click", () => $("nome").focus());
 
     // ---------- Máscaras ----------
     $("cpf").addEventListener("input", (e) => {
@@ -570,7 +502,7 @@
 
       const btn = $("btnEnviar");
       btn.disabled = true;
-      btn.textContent = "Enviando...";
+      $("envioMsg").textContent = "Enviando...";
       try {
         const numero = await salvar({
           estado: inscricao.estado,
@@ -588,10 +520,11 @@
           aceite_versao: AVISO_VERSAO,
           autorizacao_responsavel: $("responsavel").checked
         });
-        // Sem número (resposta cortada pela internet), o bilhete não aparece
-        $("bilhete").hidden = !Number.isInteger(numero);
-        $("numeroSorteio").textContent = String(numero).padStart(4, "0");
-        $("numeroSorteio").classList.toggle("longo", numero > 99999);
+        // Sem número (resposta cortada pela internet): a inscrição está salva, só não dá para mostrar
+        const temNumero = Number.isInteger(numero);
+        $("numeroSorteio").textContent = temNumero ? String(numero).padStart(4, "0") : "Inscrição salva!";
+        $("numeroSorteio").classList.toggle("longo", temNumero && numero > 99999);
+        $("numeroSorteio").classList.toggle("sem", !temNumero);
         atualizarFoto();
         irPara(4);
       } catch (err) {
@@ -599,7 +532,7 @@
         else $("envioErro").textContent = err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Confirmar presença";
+        $("envioMsg").textContent = "";
       }
     });
 
@@ -862,7 +795,7 @@
 
     // Adianta as próximas artes
     addEventListener("load", () => {
-      ["tela-2c", "titulo-2", "fundo-escuro", "cartao-3b", "pronto-4", "confirmada-4", "faixa-4b"].forEach((n) => { new Image().src = `arte/${n}.webp`; });
+      ["tela-2d", "tela-3d", "btn-confirmar", "tela-4d"].forEach((n) => { new Image().src = `arte/${n}.webp`; });
       camadas().catch(() => {});
     });
   </script>
