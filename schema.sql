@@ -109,6 +109,22 @@ $$;
 revoke execute on function public.inscrever_luau(jsonb) from public, authenticated;
 grant execute on function public.inscrever_luau(jsonb) to anon, authenticated;
 
+-- Quem já se inscreveu preenche de novo e recebe o número de antes, para refazer a foto.
+-- Só responde com CPF e nascimento certos, e nunca devolve nome, WhatsApp ou CPF.
+create function public.minha_inscricao_luau(p_cpf text, p_nascimento date)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object('numero', numero_sorteio, 'estado', estado, 'regiao', regiao)
+  from public.inscricoes_luau_fju
+  where cpf = p_cpf and data_nascimento = p_nascimento;
+$$;
+revoke execute on function public.minha_inscricao_luau(text, date) from public, authenticated;
+grant execute on function public.minha_inscricao_luau(text, date) to anon, authenticated;
+
 -- 3. Ganhadores: cada inscrição só pode ganhar uma vez
 create table public.sorteios_luau_fju (
   id bigint generated always as identity primary key,
