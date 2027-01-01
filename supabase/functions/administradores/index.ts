@@ -1,6 +1,6 @@
 // Painel do Luau FJU: adicionar, listar e remover administradores.
 // Roda no servidor do Supabase porque usa a chave secreta, que nunca pode ir para a página.
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, isAuthSessionMissingError } from "npm:@supabase/supabase-js@2";
 
 const URL_BANCO = Deno.env.get("SUPABASE_URL")!;
 const chave = (novas: string, antiga: string) =>
@@ -71,7 +71,8 @@ Deno.serve(async (req) => {
       if (error) throw error;
       // Derruba qualquer aparelho que tenha entrado com a senha provisória
       const { error: erroSair } = await admin.auth.admin.signOut(token, "global");
-      if (erroSair) throw erroSair;
+      // O Supabase já encerra as sessões ao trocar a senha; aí não há mais o que derrubar
+      if (erroSair && !isAuthSessionMissingError(erroSair)) throw erroSair;
       const { error: erroMarca } = await admin.from(TABELA).update({ senha_provisoria: false }).eq("user_id", usuario.id);
       if (erroMarca) throw erroMarca;
       return responder({ ok: true });
