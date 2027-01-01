@@ -292,7 +292,7 @@
       ["Minas Gerais", "Terrazo 367", "Rua Gabriela de Melo, Olhos D'Água", "24/01/2027", "14h"],
       ["Pará", "Templo auxiliar (estacionamento)", "BR 316, km 1, nº 318 - Castanheira", "09/01/2027", "14h"],
       ["Paraíba", "Esplanada da Catedral", "Av. Epitácio Pessoa, 2000 - Expedicionários", "09/01/2027", "15h"],
-      ["Paraná", "Em frente ao Templo", "Rua Piquiri, 44", "16/01/2027", "15h"],
+      ["Paraná", "Estacionamento do Polo FJU", "Rua Piquiri, 44", "16/01/2027", "15h"],
       ["Pernambuco", "Rua da Aurora", "Rua da Aurora, em frente ao Ginásio Pernambucano", "17/01/2027", "14h"],
       ["Piauí", "Parque da Cidadania", "Av. Frei Serafim, 110 - Cabral, Teresina - PI, 64000-590", "09/01/2027", "16h"],
       ["Rio de Janeiro", "Parque Rita Lee", "Av. Embaixador Abelardo Bueno - Barra Olímpica, Rio de Janeiro - RJ, 22775-039", "09/01/2027", "15h"],
@@ -321,7 +321,7 @@
       "Osasco": TEMPLO,
       "Praia Grande": TEMPLO,
       "Presidente Prudente": { local: "Balneário da Amizade", endereco: "Av. João Gomes - Uep3-S.2 - CECAP", dia: "10/01/2027", horario: "15h" },
-      "Ribeirão Preto": TEMPLO,
+      "Ribeirão Preto": { local: "Av. Elpídio Gomes, 107", endereco: "Vila Amélia, Ribeirão Preto", dia: "24/01/2027", horario: "15h" },
       "Santos": { local: "Emissário Submarino", endereco: "Av. Presidente Wilson, s/nº - José Menino", dia: "10/01/2027", horario: "14h" },
       "São Bernardo": TEMPLO,
       "São José do Rio Preto": TEMPLO,
@@ -423,14 +423,14 @@
       irPara(2);
     });
 
-    // Cada estado tem a sua arte em arte/locais. Franca, Presidente Prudente e Santos têm a própria;
+    // Cada estado tem a sua arte em arte/locais. Franca, Presidente Prudente, Ribeirão Preto e Santos têm a própria;
     // as outras áreas de São Paulo usam a do Templo.
     function arteDoLocal() {
       const i = $("estadoSelect").value;
       if (i === "") return "";
       const regiao = $("regiaoSelect").value;
       const nome = regiao && REGIOES_SP[regiao] !== TEMPLO ? regiao : LOCAIS[Number(i)].estado;
-      return `arte/locais/${nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-")}.webp`;
+      return `arte/locais/${nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-")}.webp?v=2`; // trocou alguma arte? aumente o v
     }
     // Se a arte não carregar, o texto alternativo mostra data e local
     function mostrarLocal() {
