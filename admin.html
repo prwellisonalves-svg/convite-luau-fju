@@ -286,7 +286,7 @@
     </section>
 
     <section class="kpis">
-      <div class="kpi"><small>Estimativa de Presentes</small><strong id="kpiPresentes">0</strong><em>Quem se inscreveu</em></div>
+      <div class="kpi"><small>Estimativa de Presentes</small><strong id="kpiPresentes">0</strong><em id="kpiPresentesNota">Quem se inscreveu</em></div>
       <div class="kpi"><small>Estimativa de Convidados</small><strong id="kpiConvidados">0</strong><em>“Mais de 5” conta como 6</em></div>
       <div class="kpi destaque"><small>Estimativa Total</small><strong id="kpiTotal">0</strong><em>Presentes + convidados</em></div>
       <div class="kpi"><small id="kpiEstadosLabel">Estados Ativos</small><strong id="kpiEstados">0</strong><em id="kpiEstadosNota"></em></div>
@@ -404,7 +404,7 @@
 
       // Aparece no aviso de privacidade: e-mail ou WhatsApp para a pessoa
       // consultar, corrigir ou apagar os próprios dados.
-      CONTATO_PRIVACIDADE: "falaai@forcajovemuniversal.com"
+      CONTATO_PRIVACIDADE: "atendimento@univerensino.com"
     };
   </script>
   <script type="module">
@@ -423,6 +423,7 @@
       "São José dos Campos", "Sorocaba", "Templo", "Zona Leste", "Zona Norte", "Zona Sul"];
 
     let api = null;
+    let semSorteio = []; // confirmaram presença sem entrar no sorteio: contam no total, não no ranking
     let grupos = []; // totais por estado e bloco, somados no banco
     let linhas = []; // participantes na tela: só chegam depois de "Ver participantes"
     let total = 0;
@@ -461,6 +462,7 @@
           throw new Error(corpo?.erro || "Sem conexão com o servidor. Tente de novo.");
         },
         resumo: async () => ok(await sb.rpc("resumo_luau")),
+        presencas: async () => ok(await sb.rpc("resumo_presencas_luau")),
         participantes: async (f) => ok(await sb.rpc("participantes_luau", {
           p_estado: f.estado || null, p_regiao: f.regiao || null, p_convidados: f.convidados || null,
           p_busca: f.busca || null, p_antes: f.antes ?? null, p_limite: f.limite
@@ -493,6 +495,7 @@
           else admins.push({ user_id: `t${Date.now()}`, email, principal: false, senha_provisoria: true });
           return { email: alvo?.email || email, senha: "Teste-0000-Teste" };
         },
+        presencas: async () => [{ estado: "Bahia", regiao: null, presentes: 3, convidados: 4 }, { estado: "São Paulo", regiao: "Santos", presentes: 2, convidados: 1 }],
         resumo: async () => {
           const m = new Map();
           for (const p of pessoas) {
@@ -589,7 +592,7 @@
     // ---------- Dados ----------
     async function loadData() {
       try {
-        grupos = await api.resumo();
+        [grupos, semSorteio] = await Promise.all([api.resumo(), api.presencas()]);
       } catch (err) {
         $("scopeInfo").textContent = "Erro ao carregar: " + err.message;
         return;
@@ -638,7 +641,10 @@
       const reg = $("filterRegiao").value;
       const gs = grupos.filter((g) => (!uf || g.estado === uf) && (!reg || g.regiao === reg));
       const ranking = calcularRanking();
-      const presentes = somar(gs, "presentes"), convidados = somar(gs, "convidados");
+      const so = semSorteio.filter((g) => (!uf || g.estado === uf) && (!reg || g.regiao === reg));
+      const soPresenca = somar(so, "presentes");
+      const presentes = somar(gs, "presentes") + soPresenca, convidados = somar(gs, "convidados") + somar(so, "convidados");
+      $("kpiPresentesNota").textContent = soPresenca ? `${n(presentes - soPresenca)} no sorteio + ${n(soPresenca)} só presença` : "Quem se inscreveu";
       $("kpiPresentes").textContent = n(presentes);
       $("kpiConvidados").textContent = n(convidados);
       $("kpiTotal").textContent = n(presentes + convidados);
@@ -812,9 +818,15 @@
         botao.disabled = false;
         botao.textContent = "Exportar CSV";
       }
-      const headers = ["numero_sorteio", "estado", "regiao", "local", "dia", "horario", "convidados", "nome_completo", "whatsapp", "data_nascimento", "cpf", "autorizacao_responsavel", "criado_em"];
+      // Ofertas da Univer Ensino: só quem aceitou os termos que falam disso e já tinha 18 anos na inscrição
+      const podeReceberOfertas = (r) => {
+        if ((r.aceite_versao || "") < "2027-01-01-univer") return false;
+        const d = new Date(r.criado_em);
+        return r.data_nascimento <= `${d.getFullYear() - 18}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      };
+      const headers = ["numero_sorteio", "estado", "regiao", "local", "dia", "horario", "convidados", "nome_completo", "whatsapp", "data_nascimento", "cpf", "autorizacao_responsavel", "pode_receber_ofertas", "criado_em"];
       const celula = (r, h) => {
-        let v = h === "numero_sorteio" ? fmtNumero(r) : h === "cpf" ? fmtCpf(r.cpf) : h === "whatsapp" ? fmtFone(r.whatsapp) : typeof r[h] === "boolean" ? (r[h] ? "Sim" : "Não") : String(r[h] ?? "");
+        let v = h === "pode_receber_ofertas" ? (podeReceberOfertas(r) ? "Sim" : "Não") : h === "numero_sorteio" ? fmtNumero(r) : h === "cpf" ? fmtCpf(r.cpf) : h === "whatsapp" ? fmtFone(r.whatsapp) : typeof r[h] === "boolean" ? (r[h] ? "Sim" : "Não") : String(r[h] ?? "");
         if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // impede fórmula escondida no Excel
         return `"${v.replace(/"/g, '""')}"`;
       };

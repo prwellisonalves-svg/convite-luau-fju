@@ -295,6 +295,49 @@ grant execute on function public.resumo_luau() to authenticated;
 grant execute on function public.participantes_luau(text, text, text, text, bigint, integer) to authenticated;
 grant execute on function public.cpf_valido(text) to anon, authenticated;
 
+-- Quem confirma presença sem participar do sorteio: nenhum dado pessoal é guardado
+create table public.presencas_luau_fju (
+  id bigint generated always as identity primary key,
+  estado text not null check (char_length(estado) between 2 and 40),
+  regiao text check (char_length(regiao) between 2 and 40),
+  convidados text not null check (convidados in ('Só eu', '1 Convidado', '2 Convidados', '3 Convidados',
+    '4 Convidados', '5 Convidados', 'Mais de 5 convidados')),
+  criado_em timestamptz not null default now()
+);
+alter table public.presencas_luau_fju enable row level security;
+revoke all on public.presencas_luau_fju from anon, authenticated;
+grant select on public.presencas_luau_fju to authenticated;
+create policy "admin le presencas" on public.presencas_luau_fju
+  for select to authenticated using ((select public.sou_admin_luau()));
+
+create function public.confirmar_presenca_luau(p_estado text, p_regiao text, p_convidados text)
+returns void
+language sql
+volatile
+security definer
+set search_path = ''
+as $$
+  insert into public.presencas_luau_fju (estado, regiao, convidados) values (p_estado, p_regiao, p_convidados);
+$$;
+revoke execute on function public.confirmar_presenca_luau(text, text, text) from public;
+grant execute on function public.confirmar_presenca_luau(text, text, text) to anon, authenticated;
+
+create function public.resumo_presencas_luau()
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(to_jsonb(g)), '[]'::jsonb) from (
+    select estado, regiao, count(*) as presentes,
+      sum(case convidados when '1 Convidado' then 1 when '2 Convidados' then 2 when '3 Convidados' then 3
+        when '4 Convidados' then 4 when '5 Convidados' then 5 when 'Mais de 5 convidados' then 6 else 0 end) as convidados
+    from public.presencas_luau_fju group by estado, regiao) g;
+$$;
+revoke execute on function public.resumo_presencas_luau() from public, anon;
+grant execute on function public.resumo_presencas_luau() to authenticated;
+
 commit;
 
 -- 7. DEPOIS: crie o administrador principal em Authentication > Users e libere o
